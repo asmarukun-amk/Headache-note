@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>頭痛ノート</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="頭痛ノート">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#f6f6f2;--card:#fff;--tx:#222;--sub:#777;--ac:#4a6fa5;--bd:#e2e2da;--hi:#d9534f;--pk:#f6d9dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181a;--card:#222426;--tx:#eee;--sub:#9a9a9a;--ac:#7fa6dd;--bd:#34363a;--hi:#ef7a76;--pk:#4a2e33;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181a;--card:#222426;--tx:#eee;--sub:#9a9a9a;--ac:#7fa6dd;--bd:#34363a;--hi:#ef7a76;--pk:#4a2e33;color-scheme:dark}
+html,body{height:auto}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:20px;margin:6px 0 10px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=range]{padding:0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.btn{padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;width:100%;margin-top:14px}
+.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd);margin-top:8px}
+.chip{display:inline-block;padding:3px 10px;margin:4px 4px 0 0;border:1px solid var(--bd);border-radius:99px;font-size:13px;background:var(--bg);color:var(--tx)}
+.sub{color:var(--sub);font-size:13px}
+.item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+.item:last-child{border:0}
+.bar{height:8px;border-radius:4px;background:var(--bd);overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;background:var(--hi)}
+.big{font-size:30px;font-weight:700}
+.wrap{overflow-x:auto}
+.hide{display:none}
+.seg{display:flex;background:var(--bd);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px 0;border:0;background:transparent;color:var(--tx);border-radius:8px;font:inherit}
+.seg button.on{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.15);font-weight:600}
+.row2{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pill{display:inline-block;min-width:26px;text-align:center;padding:1px 8px;border-radius:99px;background:var(--pk);color:var(--hi);font-weight:700;font-size:13px}
+.dt{font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.lv{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.lv0{background:#dff3e3;color:#1f6b33}.lv1{background:#fff0c9;color:#7a5200}.lv2{background:#f9d6d3;color:#9b1c14}
+.pv1{color:#b26a00;font-weight:600}.pv2{color:var(--hi);font-weight:700}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .pv1{color:#e8b04a}}
+:root[data-theme="dark"] .pv1{color:#e8b04a}
+.lk{display:inline-block;padding:6px 14px;margin:6px 6px 0 0;border:1px solid var(--ac);border-radius:99px;text-decoration:none;color:var(--ac);font-size:14px}
+.fcb{font-size:11px;padding:0 6px;border:1px dashed var(--sub);border-radius:6px;color:var(--sub);font-style:italic;margin-left:4px;white-space:nowrap}
+</style></head><body><main>
+<h1>頭痛ノート</h1>
+<nav><button data-t="rec" class="on">記録</button><button data-t="ana">分析</button><button data-t="pre">予測</button><button data-t="lst">一覧</button></nav><div id="bn"></div>
+
+<section id="rec">
+<div id="stat"></div>
+<div class="card"><b>気圧・天気データ</b>
+<p class="sub" style="margin:4px 0 8px">インターネットから、気圧と天気（気温・雨・湿度・日照）を自動で取得します。足りない期間と、最新の予報だけを取りに行きます。</p>
+<div class="row"><div><label>緯度</label><input id="lat" type="number" step="0.01"></div><div><label>経度</label><input id="lon" type="number" step="0.01"></div></div>
+<div class="row"><button class="btn s" id="ploc">現在地を使う</button><button class="btn s" id="pcrk">久留米市に戻す</button></div>
+<button class="btn" id="updAll">気圧・天気を更新</button>
+<p class="sub" id="pst">まだ更新していません</p></div>
+<div class="hide">
+<div class="card">
+<label>日付</label><input type="date" id="date">
+<label>頭痛の強さ：<b id="painv">0</b> / 10（0＝なし）</label><input type="range" id="pain" min="0" max="10" value="0"><p class="sub" style="margin:4px 0 0">手入力の目安：1〜3 軽い／4〜6 中くらい／7〜10 強い<br>ヘルスケアからの読み込み：なし＝0／軽度＝3／あり（強さの指定なし）＝4／中等度＝5／重度＝8</p>
+<label>服用した薬（なければ空欄）</label><input id="meds" placeholder="例：ロキソニン 1錠"><div id="chips"></div>
+<label>気圧（hPa）</label><input type="number" id="pres" inputmode="decimal" placeholder="例：1008">
+<label><input type="checkbox" id="per" style="width:auto"> 生理中</label>
+<button class="btn" id="save">保存</button>
+<p class="sub">頭痛がない日も「0」で記録すると、分析の精度が上がります。</p>
+</div>
+</div>
+<div class="card"><div class="row2"><b>頭痛と気圧のグラフ</b><select id="cr" style="padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit"><option value="30">30日</option><option value="60">60日</option><option value="90">90日</option><option value="180">半年</option><option value="365">1年</option></select></div>
+<div class="row2" style="margin:8px 0"><button class="btn s" id="cprev" style="margin:0;padding:8px 14px;width:auto">← 前へ</button><span class="sub" id="crng"></span><button class="btn s" id="cnext" style="margin:0;padding:8px 14px;width:auto">次へ →</button></div>
+<div class="wrap"><svg id="chart" viewBox="0 0 340 150" width="100%"></svg></div>
+<p class="sub" id="clg"></p><p class="sub">おすすめ：30〜60日で気圧との関係を、半年〜1年で全体の傾向を見ます。</p></div>
+<div class="card"><b>最近の記録</b><div id="list"></div></div>
+<div class="card"><b>ヘルスケアから読み込む</b>
+<p class="sub">ヘルスケアApp → 右上のプロフィール → 「すべてのヘルスケアデータを書き出す」→ 保存先に「ファイル」を選びます。書き出した <b>export.zip</b> を、<b>解凍せずにそのまま</b>下で選べます（解凍した export.xml も使えます）。頭痛の症状と生理（月経出血）を取り込みます。</p>
+<input type="file" id="hf" accept=".xml,.zip,text/xml">
+<label><input type="checkbox" id="hfill" checked style="width:auto"> 頭痛の記録がある期間の、記録のない日を「頭痛なし」として扱う</label>
+<p class="sub" id="hst"></p></div>
+<div class="hide"><div class='card'><b>いま頭痛が起きた／薬を飲んだ</b>
+<div class='row'><input type='number' id='evp' min='0' max='10' inputmode='numeric' placeholder='強さ 1〜10'><input id='evm' placeholder='薬（任意）'></div>
+<div id='evc'></div><button class='btn' id='evb'>いまの時刻で記録</button><p class='sub' id='evs'>日に何回でも記録できます（時刻つき）。</p></div></div>
+<details style='margin-bottom:12px'><summary class='sub' style='padding:8px 4px'>手動で取得する（自動で取得できないとき）</summary>
+<div class='card'><b>時間ごとの気圧データ</b>
+<p class='sub'>① リンクを開き、表示された文字を3回タップ（うまく選べなければ長押し→すべてを選択）してコピー。② このページに戻って、画面を1回タップすると自動で追加されます。うまくいかないときは下の「貼り付けて追加」を押してください。お知らせは、気圧のない頭痛日があるときだけ出ます。</p><p class='sub'>予報値は、あとから同じ期間を追加すると実績（解析値）に置き換わります。予報値のままの日には「予報」の印が付き、グラフでは破線になります。</p>
+<p class='sub' style='margin:6px 0 0'>取得する期間（どれも予報7日つき）。追加する間隔より少し長めを選ぶと、すき間ができません。</p>
+<div><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=7&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>7日（週1回）</a><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=14&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>14日（2週に1回）</a><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=31&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>31日（月1回）</a><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=92&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>92日（初回）</a></div>
+<div><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=3&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>予測の前に：3日（軽い）</a></div>
+<div id='mlk'></div>
+
+<details style='margin:8px 0'><summary class='sub'>旅行など、別の場所にいた日の気圧</summary>
+<label>場所</label><select id='tpl' style='width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit'></select>
+<div class='row'><input type='number' id='tla' step='0.01' placeholder='緯度'><input type='number' id='tlo' step='0.01' placeholder='経度'></div>
+<label>期間（1日だけなら開始日のみ）</label><div class='row'><input type='date' id='tf'><input type='date' id='tt'></div>
+<p id='tlk' style='margin:8px 0'></p>
+<button class='btn s' id='tpp'>旅行先の気圧を取得して追加</button>
+<p class='sub' id='tls'></p><button class='btn s' id='tcl'>旅行先の指定をすべて解除</button></details>
+<button class='btn' id='hpp'>クリップボードから貼り付けて追加</button>
+<textarea id='hpt' rows='3' placeholder='うまくいかないときはここに長押しで貼り付け'></textarea><button class='btn s' id='hpb'>気圧データを追加</button><button class='btn s' id='hpc'>気圧データを消去（地点を変えたとき）</button><p class='sub' id='hps'></p></div>
+<div class="card"><b>天気データ（気温・湿度・雨・日照）</b>
+<p class="sub">頭痛と天気の関係を調べるための、日ごとのデータです。分析の対象期間のうち、足りない期間のリンクだけが出ます。リンクを開いて文字をコピーし、戻って下のボタンを押してください（気圧と同じ操作です）。</p>
+<div id="wxl"></div>
+<button class="btn" id="wxp">クリップボードから貼り付けて追加</button>
+<p class="sub">古い期間は湿度が取得できません。湿度は、直近のデータだけで判定します。</p></div>
+</details>
+<div class="card"><b>バックアップ</b>
+<p class="sub" id="dbst"></p><button class="btn s" id="exp">データを保存（JSON）</button>
+<details style="margin-top:8px"><summary class="sub">データを復元する</summary><label>保存したJSONファイルを選ぶ</label><input type="file" id="impf" accept=".json,application/json,text/plain"><p class="sub" id="imps"></p><label>または文字を貼り付け</label><textarea id="imp" rows="3" placeholder="JSONを貼り付け"></textarea><button class="btn s" id="impb">復元</button></details>
+<p class="sub">データは、このアプリ（ブラウザ）の中にだけ保存されます。サーバーには送られません。機種変更や、Safariのデータ削除に備えて、ときどきバックアップしてください。</p></div>
+</section>
+
+<section id="ana" class="hide"><div id="vdout"></div><div id="spout"></div><div id="hrout"></div><div id="anaout"></div></section>
+
+<section id="pre" class="hide">
+<div id="fcm"></div>
+<div class="card">
+<label>予測したい日</label><input type="date" id="pd">
+<label>気圧を手動で指定（空欄なら自動取得の値を使用）</label>
+<div class="row"><input type="number" id="pp" inputmode="decimal" placeholder="その日 hPa"><input type="number" id="pq" inputmode="decimal" placeholder="前日 hPa"></div>
+<button class="btn" id="go">予測する</button></div>
+<div id="hrpre"></div><div id="preout"></div><div id="outlook"></div>
+</section>
+<section id="lst" class="hide"><div id="lstout"></div></section></main>
+<script>
+const KEY='headache-notes-v1';let D={};
+try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}syncSoon()};
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const isn=x=>typeof x==='number'&&!isNaN(x);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=iso(new Date());
+
+// tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['rec','ana','pre','lst'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));
+  if(b.dataset.t==='ana')renderAna();
+  if(b.dataset.t==='pre')initPre();
+  if(b.dataset.t==='lst')renderLst();
+});
+
+// record
+function load(){const r=D[$('#date').value]||{};
+  $('#pain').value=r.pain||0;$('#painv').textContent=r.pain||0;
+  $('#meds').value=r.meds||'';$('#pres').value=isn(r.pressure)?r.pressure:'';const dk=PR[$('#date').value];$('#pres').placeholder=dk?'自動：'+dk.m:'例：1008';$('#per').checked=!!r.period}
+$('#date').value=today;$('#date').onchange=load;
+$('#pain').oninput=e=>$('#painv').textContent=e.target.value;
+$('#save').onclick=()=>{const d=$('#date').value;if(!d)return;
+  const p=parseFloat($('#pres').value);
+  D[d]={pain:+$('#pain').value,meds:$('#meds').value.trim(),pressure:isn(p)?p:null,period:$('#per').checked};
+  store();renderRec();const b=$('#save');b.textContent='保存しました';setTimeout(()=>b.textContent='保存',1200)};
+function renderRec(){
+  const days=Object.keys(D).sort().reverse();
+  $('#list').innerHTML=days.slice(0,14).map(d=>{const r=D[d];
+    return `<div class="item"><span>${d.slice(5).replace('-','/')} ${r.period?'🩸':''}</span><span style="flex:1">頭痛 <b style="color:${r.pain>0?'var(--hi)':'inherit'}">${r.pain}</b>${isn(pm(d))?'　'+pm(d)+'hPa':''}</span><a href="#" data-d="${d}" class="sub">削除</a></div>`}).join('')||'<p class="sub">まだ記録がありません</p>';
+  document.querySelectorAll('#list a').forEach(a=>a.onclick=e=>{e.preventDefault();delete D[a.dataset.d];store();renderRec();load()});
+  const names=[...new Set(days.flatMap(d=>(D[d].meds||'').split(/[,、]/).map(s=>s.trim()).filter(Boolean)))].slice(0,6);
+  $('#chips').innerHTML=names.map(n=>`<span class="chip" data-n="${esc(n)}">${esc(n)}</span>`).join('');
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const m=$('#meds');m.value=m.value?m.value+'、'+c.dataset.n:c.dataset.n});
+  chart();
+}
+function chart(){
+  const N=30,W=340,H=150,top=10,bot=120,ds=[];for(let i=N-1;i>=0;i--)ds.push(add(today,-i));
+  const ps=ds.map(d=>pm(d)).filter(isn);
+  const lo=Math.min(990,...ps),hi=Math.max(1030,...ps),sx=W/N;
+  let s='';
+  ds.forEach((d,i)=>{const r=D[d];if(!r)return;
+    if(r.period)s+=`<rect x="${i*sx}" y="${top}" width="${sx}" height="${bot-top}" fill="var(--pk)"/>`;
+    if(r.pain>0)s+=`<rect x="${i*sx+2}" y="${bot-r.pain*(bot-top)/10}" width="${sx-4}" height="${r.pain*(bot-top)/10}" fill="var(--hi)" opacity=".75"/>`});
+  const pts=ds.map((d,i)=>{const p=pm(d);return isn(p)?[i*sx+sx/2,bot-(p-lo)/(hi-lo)*(bot-top)]:null});
+  let path='';pts.forEach(p=>{if(p)path+=(path&&path.slice(-1)!=='|'?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)});
+  s+=`<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--bd)"/><path d="${path}" fill="none" stroke="var(--ac)" stroke-width="2"/>`;
+  s+=`<text x="0" y="140" font-size="10" fill="var(--sub)">${ds[0].slice(5)}</text><text x="${W}" y="140" font-size="10" text-anchor="end" fill="var(--sub)">${ds[N-1].slice(5)}</text>`;
+  $('#chart').innerHTML=s;
+}
+
+// pressure data
+const KP='headache-pressure-v1';let PR={},OV={},LOC={lat:33.32,lon:130.51};
+try{PR=JSON.parse(localStorage.getItem(KP)||'{}')}catch(e){}
+try{Object.assign(LOC,JSON.parse(localStorage.getItem('headache-loc')||'{}'))}catch(e){}
+const pm=x=>{if(OV[x]!==undefined)return OV[x];if(PR[x])return PR[x].m;const r=D[x];return r&&isn(r.pressure)?r.pressure:null};
+$('#lat').value=LOC.lat;$('#lon').value=LOC.lon;
+
+// analysis
+function periodStarts(){const raw=Object.keys(D).sort().filter(d=>D[d].period&&!(D[add(d,-1)]&&D[add(d,-1)].period)),o=[];raw.forEach(x=>{if(!o.length||diff(o[o.length-1],x)>=15)o.push(x)});return o}
+const dropDay=x=>{const a=pm(x),b=pm(add(x,-1));return isn(a)&&isn(b)?a-b<=-4:null};
+const LAGS=[-2,-1,0,1,2];
+const lagName=L=>L===0?'当日に気圧が下がった':L<0?`${-L}日前に気圧が下がった`:`${L}日後に気圧が下がる`;
+const FACT={};
+LAGS.forEach(L=>FACT['d'+L]={lag:L,label:lagName(L),f:d=>dropDay(add(d,L))});
+const riseDay=x=>{const a=pm(x),b=pm(add(x,-1));return isn(a)&&isn(b)?a-b>=4:null};
+LAGS.forEach(L=>FACT['u'+L]={lag:L,label:lagName(L).replace('下が','上が'),f:d=>riseDay(add(d,L))});
+FACT.low={label:'気圧が1010hPa未満の日',f:d=>{const a=pm(d);return isn(a)?a<1010:null}};
+FACT.mens={label:'生理の2日前〜3日後',f:(d,st)=>st.length?st.some(s=>{const k=diff(s,d);return k>=-2&&k<=3}):null};
+let A0=true;try{A0=localStorage.getItem('headache-a0')!=='0'}catch(e){}
+function stats(){const st=periodStarts(),F={};for(const k in FACT)F[k]={w:[0,0],o:[0,0]};let n=0,h=0;
+  recDays().forEach(d=>{const hd=(D[d]||{}).pain>0?1:0;n++;h+=hd;
+    for(const k in FACT){const v=FACT[k].f(d,st);if(v===null)continue;const t=v?F[k].w:F[k].o;t[0]++;t[1]+=hd}});
+  return{F,n,h,starts:st}}
+const pct=a=>a[0]?Math.round(a[1]/a[0]*100):null;
+function row(k,f){const a=pct(f.w),b=pct(f.o),L=FACT[k].label;
+  if(a===null||b===null)return `<div class="item"><span>${L}</span><span class="sub">データ不足（該当${f.w[0]}日）</span></div>`;
+  const flag=f.w[0]>=5&&a-b>=15?' ⚠':'';
+  return `<div style="margin:10px 0">${L}${flag}<div class="sub">頭痛率 ${a}%（${f.w[1]}/${f.w[0]}日）</div><div class="bar"><i style="width:${a}%"></i></div><div class="sub">それ以外 ${b}%（${f.o[1]}/${f.o[0]}日）</div><div class="bar"><i style="width:${b}%;opacity:.5"></i></div></div>`}
+function renderAna(){
+  const{F,n,h,starts}=stats();let o='';
+  if(n<7){$('#anaout').innerHTML=`<div class="card">記録が${n}日分です。傾向を見るには、頭痛のない日も含めて数週間分は必要です。</div>`;return}
+  o+=`<div class="card"><label style="margin:0"><input type="checkbox" id="a0" ${A0?'checked':''} style="width:auto"> 記録のない日は「頭痛なし」として分析する（下の「分析の対象期間」の範囲のみ）</label></div>`;
+  o+=`<div class="card"><b>全体</b><div class="big">${Math.round(h/n*100)}%</div><span class="sub">記録${n}日のうち頭痛があった日：${h}日</span></div>`;
+  let best=null;LAGS.forEach(L=>{const f=F['d'+L],a=pct(f.w),b=pct(f.o);if(a!==null&&b!==null&&f.w[0]>=5&&a-b>=15&&(!best||a-b>best.g))best={L,g:a-b}});
+  o+=`<div class="card"><b>気圧が下がる日（前日比 −4hPa以上）と頭痛日のずれ</b>`;
+  o+=best?`<p>⚠ ${best.L===0?'気圧が下がる当日':best.L<0?`気圧が下がった${-best.L}日後`:`気圧が下がる${best.L}日前（低気圧の接近時）`}に頭痛が出やすい傾向があります。</p>`:'<p class="sub">今のところ、はっきりした時間的な傾向は見えていません。</p>';
+  LAGS.forEach(L=>o+=row('d'+L,F['d'+L]));o+='</div>';
+  const lf=p=>Math.max(0,...LAGS.map(L=>{const f=F[p+L],a=pct(f.w),b=pct(f.o);return a!==null&&b!==null&&f.w[0]>=5?a-b:0}));
+  o+=`<div class='card'><b>気圧が上がる日（前日比 +4hPa以上）と頭痛日のずれ</b><p class='sub'>頭痛率の差（最大）：下降 ${lf('d')}ポイント／上昇 ${lf('u')}ポイント（5日以上の記録がある条件のみ）</p>`;
+  LAGS.forEach(L=>o+=row('u'+L,F['u'+L]));o+='</div>';
+  o+=`<div class="card"><b>その他の条件</b>${row('low',F.low)}${row('mens',F.mens)}</div>`;
+  const c=cycle(starts);
+  o+=`<div class="card"><b>生理周期</b><p>${starts.length?`記録された開始日：${starts.length}回`+(c.known?`／平均周期 約${c.avg}日／次回予想 ${c.next}（排卵は ${add(c.next,-14)} 頃の目安）`:'（周期の算出にはあと1回以上の記録が必要）'):'生理の記録がまだありません。'}</p></div>`;
+  o+=`<p class="sub">単純な集計で、原因を断定するものではなく診断の代わりにもなりません。強い頭痛やいつもと違う症状のときは受診してください。</p>`;
+  $('#anaout').innerHTML=o;
+  $('#a0').onchange=e=>{A0=e.target.checked;try{localStorage.setItem('headache-a0',A0?'1':'0')}catch(x){}renderAna()}}
+function cycle(starts){
+  if(!starts.length)return{known:false};
+  const ds=[];for(let i=1;i<starts.length;i++){const k=diff(starts[i-1],starts[i]);if(k>=15&&k<=60)ds.push(k)}
+  if(!ds.length)return{known:false,avg:28,next:add(starts[starts.length-1],28)};
+  const avg=Math.round(ds.reduce((a,b)=>a+b)/ds.length);
+  return{known:true,avg,next:add(starts[starts.length-1],avg)}}
+
+// prediction
+function riskOf(d,S){const st=S.starts.slice(),c=cycle(S.starts);if(c.next&&!st.includes(c.next))st.push(c.next);
+  const act=[];for(const k in FACT)if(FACT[k].f(d,st)===true&&S.F[k].w[0]>=3)act.push({k,r:pct(S.F[k].w)});
+  const base=Math.round(S.h/S.n*100);return{act,base,c,risk:act.length?Math.max(...act.map(a=>a.r)):base}}
+const lvl=r=>r<20?'低め':r<40?'やや高め':'高め';
+function initPre(){
+  if(!$('#pd').value)$('#pd').value=add(today,1);
+  const S=stats();
+  if(S.n<7){$('#outlook').innerHTML='';return}
+  let o='<div class="card"><b>今後7日間の目安</b>';
+  for(let i=0;i<7;i++){const d=add(today,i),r=riskOf(d,S);
+    o+=`<div class="item"><span>${d.slice(5).replace('-','/')}　${isn(pm(d))?pm(d)+'hPa':'気圧なし'}${fcDay(d)?" <span class='fcb'>予報</span>":''}</span><span>${lvl(r.risk)}（${r.risk}%）</span></div>`}
+  $('#outlook').innerHTML=o+'</div>'}
+$('#pd').onchange=()=>{};
+$('#go').onclick=()=>{
+  const S=stats(),d=$('#pd').value,p=parseFloat($('#pp').value),q=parseFloat($('#pq').value);
+  if(S.n<7){$('#preout').innerHTML='<div class="card">予測には、もう少し記録（目安：数週間分）が必要です。</div>';return}
+  OV={};if(isn(p))OV[d]=p;if(isn(q))OV[add(d,-1)]=q;
+  const r=riskOf(d,S),a=pm(d),b=pm(add(d,-1));
+  let o=`<div class="card"><div class="sub">${d} の頭痛リスク</div><div class="big">${lvl(r.risk)}（目安 ${r.risk}%）</div>`;
+  o+=r.act.length?'<p>根拠：</p>'+r.act.map(x=>`<div class="item"><span>${FACT[x.k].label}</span><span>過去の頭痛率 ${x.r}%</span></div>`).join(''):`<p class="sub">頭痛と関連が見られた条件には当てはまりません。全体の頭痛率 ${r.base}% を目安にしています。</p>`;
+  o+=`<p class="sub">使用した気圧：当日 ${isn(a)?a+'hPa':'なし'}／前日 ${isn(b)?b+'hPa':'なし'}${isn(p)||isn(q)?'（手動指定を含む）':''}</p>`;
+  if(!isn(a)||!isn(b))o+='<p class="sub">気圧データがないため、気圧の条件は判定できていません。</p>';
+  o+='</div><p class="sub">過去の記録の集計による大まかな目安です。記録が増えるほど信頼できます。</p>';
+  OV={};$('#preout').innerHTML=o};
+
+// health import
+$('#hf').onchange=async e=>{
+  const f=e.target.files[0],st=$('#hst');if(!f)return;const lg=(p,x)=>{try{localStorage.setItem('headache-impLog',JSON.stringify(Object.assign({n:f.name,sz:f.size,t:Date.now(),p},x||{})))}catch(_){}};lg(0);
+  const dec=new TextDecoder(),imp={},T=/type="([^"]+)"/,S=/startDate="(\d{4}-\d\d-\d\d)/,V=/value="([^"]*)"/;
+  let buf='',pos=0;for(const k in TY)delete TY[k];DBG.length=0;IMPEV.length=0;OVC.n=0;OVC.cm=0;OVC.bbt=new Set();for(const k in OVP)delete OVP[k];for(const k in BTI)delete BTI[k];
+  const proc=s=>(s.match(/<[A-Za-z]+\b[^>]*>/g)||[]).forEach(tag=>{
+    if(/^<Record\b/.test(tag)){const tt=(tag.match(T)||[])[1]||'';if(!/HKQuantityType|HKCategoryTypeIdentifier(Headache|MenstrualFlow)/.test(tt))TY[tt]=(TY[tt]||0)+1}
+    else if(/MetadataEntry/.test(tag)&&/Medic/i.test(tag)&&DBG.length<8)DBG.push(tag.slice(0,200));
+    if(/OvulationTestResult|BasalBodyTemperature|CervicalMucus/.test(tag)&&/^<Record\b/.test(tag)){const tt=(tag.match(T)||[])[1]||'',dd=(tag.match(S)||[])[1],vv=(tag.match(V)||[])[1]||'';
+      if(dd){if(/OvulationTestResult/.test(tt)){OVC.n++;if(/Positive|Surge/i.test(vv))OVP[dd]=1}else if(/BasalBodyTemperature/.test(tt)){OVC.bbt.add(dd);const tv=Number(vv);if(tv>30&&tv<45)BTI[dd]=tv}else OVC.cm++}}
+    if(!/Headache|MenstrualFlow|Medication|DoseEvent/i.test(tag))return;
+    const isMed=false;
+    if(!isMed&&!/Headache|MenstrualFlow/.test(tag))return;
+    const t=(tag.match(T)||[])[1]||tag.slice(1).split(/[\s>]/)[0],d=((tag.match(S)||tag.match(/[dD]ate\w*=.(\d{4}-\d\d-\d\d)/))||[])[1],v=(tag.match(V)||[])[1]||'';if(!d||/Intermenstrual/.test(t))return;
+    const r=imp[d]=imp[d]||{};
+    const tm=(tag.match(/startDate=.\d{4}-\d\d-\d\d[ T](\d\d:\d\d)/)||tag.match(/[dD]ate\w*=.\d{4}-\d\d-\d\d[ T](\d\d:\d\d)/)||[])[1]||'12:00';
+    if(/Headache/.test(t)){r.h=1;const sv=/NotPresent/.test(v)?0:/Mild/.test(v)?3:/Moderate/.test(v)?5:/Severe/.test(v)?8:4;r.pain=Math.max(r.pain||0,sv);if(sv>0)IMPEV.push({t:d+'T'+tm,k:'h',v:sv,s:'h'})}
+    else if(/Menstrual/.test(t)){if(!/None/i.test(v))r.period=1}
+    else if(isMed&&!/Skipped/i.test(tag)){r.med=(r.med||0)+1;const nm=(tag.match(/\b(?:medicationName|displayText|name|nickname)="([^"]*)"/i)||[])[1]||'服用';IMPEV.push({t:d+'T'+tm,k:'m',v:nm,s:'h',raw:tag.slice(0,220)});if(DBG.length<8)DBG.push(tag.slice(0,260))}});
+  try{
+    let pr=0;
+    for await(const ch of xmlChunks(f,x=>{pr=x})){buf+=ch;const k=buf.lastIndexOf('<');if(k>0){proc(buf.slice(0,k));buf=buf.slice(k)}
+      st.textContent='読み込み中… '+Math.round(pr*100)+'%';lg(pr);await new Promise(r=>setTimeout(r))}
+    proc(buf);
+    const hd=Object.keys(imp).filter(d=>imp[d].h).sort(),days=Object.keys(imp);
+    if(!days.length){st.textContent='頭痛・生理の記録が見つかりませんでした。';return}
+    days.forEach(d=>{const i=imp[d],r=D[d]||{pain:0,meds:'',pressure:null,period:false};
+      if(i.h)r.pain=Math.max(r.pain,i.pain);if(i.period)r.period=true;
+      r.meds=(r.meds||'').replace(/(、)?ヘルスケア記録\d+件/g,'');
+      D[d]=r});
+    if($('#hfill').checked&&hd.length)for(let d=hd[0];d<=hd[hd.length-1];d=add(d,1))if(!D[d])D[d]={pain:0,meds:'',pressure:null,period:false};
+    {const idays=new Set(IMPEV.map(x=>x.t.slice(0,10)));EV=EV.filter(x=>x.s==='m'||(x.k==='h'&&!idays.has(x.t.slice(0,10)))).concat(IMPEV)}
+    EV.filter(x=>x.s==='h'&&x.k==='m').forEach(x=>{const dd=x.t.slice(0,10),r=D[dd]||(D[dd]={pain:0,meds:'',pressure:null,period:false});if(!r.meds.includes(x.v))r.meds=(r.meds?r.meds+'、':'')+x.v});
+    lg(1,{done:1});Object.assign(BT,BTI);try{localStorage.setItem('headache-bt-v1',JSON.stringify(BT))}catch(e){}META.ovu=Object.keys(OVP).sort();META.ovn=[OVC.n,OVC.bbt.size,OVC.cm];META.imp=today;META.impLatest=days.slice().sort().pop();saveMeta();
+    purgeOrphans();store();saveEV();renderRec();load();
+    st.textContent=`取り込み完了：頭痛${hd.length}日／生理${days.filter(d=>imp[d].period).length}日。排卵検査${OVC.n}件・基礎体温${OVC.bbt.size}日・頸管粘液${OVC.cm}件。`;
+    
+  }catch(err){lg(0,{done:1,err:String((err&&err.message)||err)});st.textContent='読み込みに失敗しました：'+((err&&err.message)||'ファイルが大きすぎる可能性があります')}
+};
+
+// backup
+$('#impb').onclick=()=>{try{const o=JSON.parse($('#imp').value);if(typeof o!=='object')throw 0;D=Object.assign(D,o);store();renderRec();load();$('#imp').value='';alert('復元しました')}catch(e){alert('JSONを読み取れませんでした')}};
+
+// ---- 時刻つき記録・時間ごとの気圧 ----
+const DBG=[];let EV=[],HP={};
+try{EV=JSON.parse(localStorage.getItem('headache-ev-v1')||'[]')}catch(e){}
+try{HP=JSON.parse(localStorage.getItem('headache-hp-v1')||'{}')}catch(e){}
+function saveEV(){const m={};EV.forEach(x=>m[x.t+x.k]=x);EV=Object.values(m).sort((a,b)=>a.t<b.t?-1:1);try{localStorage.setItem('headache-ev-v1',JSON.stringify(EV))}catch(e){}syncSoon()}
+function showDbg(){if(DBG.length)$('#hst').innerHTML+='<br>服用記録の例（形式確認用）：<br><small>'+DBG.map(esc).join('<br>')+'</small>'}
+$('#hpb').onclick=()=>{try{
+  const j=JSON.parse($('#hpt').value),t=j.hourly.time,v=j.hourly.surface_pressure;let n=0;
+  t.forEach((s,i)=>{if(v[i]!=null){HP[s.slice(0,13)]=v[i];n++}});
+  const g={};Object.keys(HP).forEach(k=>(g[k.slice(0,10)]=g[k.slice(0,10)]||[]).push(HP[k]));
+  for(const d in g){const a=g[d];PR[d]={m:+(a.reduce((x,y)=>x+y)/a.length).toFixed(1),lo:Math.min(...a),hi:Math.max(...a)}}
+  try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(e){}syncSoon();
+  $('#hpt').value='';$('#hps').textContent=n+'時間分を追加しました（合計'+Object.keys(HP).length+'時間）';renderRec();
+}catch(e){$('#hps').textContent='読み取れませんでした。表示された文字全体をコピーして貼ってください。'}};
+$('#evb').onclick=()=>{const n=new Date(),d=iso(n),t=d+'T'+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const p=+$('#evp').value||0,m=$('#evm').value.trim();if(!p&&!m){$('#evs').textContent='強さか薬のどちらかを入力してください';return}
+  if(p>0)EV.push({t,k:'h',v:p,s:'m'});if(m)EV.push({t,k:'m',v:m,s:'m'});saveEV();
+  const r=D[d]||{pain:0,meds:'',pressure:null,period:false};r.pain=Math.max(r.pain,p);if(m)r.meds=(r.meds?r.meds+'、':'')+m;D[d]=r;store();renderRec();
+  $('#evp').value='';$('#evm').value='';$('#evs').textContent=t.replace('T',' ')+' に記録しました'};
+const hKey=dt=>iso(dt)+'T'+String(dt.getHours()).padStart(2,'0');
+const hAdd=(k,n)=>{const[a,b]=k.split('T'),d=parse(a);d.setHours(+b+n);return hKey(d)};
+const hv=k=>isn(HP[k])?HP[k]:null;
+function chg(k,a){const p0=hv(k),p1=hv(hAdd(k,a));return p0===null||p1===null?null:a<0?p0-p1:p1-p0}
+const HW=[{n:'開始前3時間で1.5hPa以上下降',a:-3,th:-1.5},{n:'開始前6時間で3hPa以上下降',a:-6,th:-3},{n:'開始前12時間で4hPa以上下降',a:-12,th:-4},{n:'開始後3時間で1.5hPa以上下降',a:3,th:-1.5},{n:'開始後6時間で3hPa以上下降',a:6,th:-3}];
+function onsets(){const o=[];let last=null;EV.filter(x=>x.k==='h'&&x.t.slice(11)!=='12:00').forEach(x=>{const d=new Date(x.t);if(!last||d-last>=4*36e5)o.push(hKey(d));last=d});return o}
+function rateW(w){const c=onsets().map(k=>chg(k,w.a)).filter(x=>x!==null),bc=Object.keys(HP).map(k=>chg(k,w.a)).filter(x=>x!==null);
+  const f=arr=>arr.length?Math.round(arr.filter(x=>x<=w.th).length/arr.length*100):null;
+  return{a:f(c),n:c.length,x:c.filter(x=>x<=w.th).length,b:f(bc)}}
+function hrAna(){const el=$('#hrout');
+  if(!EV.some(x=>x.k==='h')||!Object.keys(HP).length){el.innerHTML="<div class='card'><b>頭痛の前後の気圧変化（時間単位）</b><p class='sub'>時刻つきの頭痛記録（ヘルスケアの取り込み、または「いま記録」）と、時間ごとの気圧データの貼り付けが必要です。</p></div>";return}
+  let o=`<div class='card'><b>頭痛の前後の気圧変化（時間単位）</b><p class='sub'>頭痛の開始 ${onsets().length} 回（4時間以上あけて数えています）</p>`;
+  HW.forEach(w=>{const r=rateW(w);
+    if(r.a===null||r.b===null){o+=`<div class='item'><span>${w.n}</span><span class='sub'>気圧データと重なる記録なし</span></div>`;return}
+    const flag=r.n>=5&&r.a-r.b>=15?' ⚠':'';
+    o+=`<div style='margin:10px 0'>${w.n}${flag}<div class='sub'>頭痛の開始時 ${r.a}%（${r.x}/${r.n}回）</div><div class='bar'><i style='width:${r.a}%'></i></div><div class='sub'>全時間帯 ${r.b}%</div><div class='bar'><i style='width:${r.b}%;opacity:.5'></i></div></div>`});
+  el.innerHTML=o+"<p class='sub'>⚠は、全時間帯より15ポイント以上高く、5回以上の記録がある場合に付きます。</p></div>"}
+function hrPre(){const el=$('#hrpre'),now=hKey(new Date());
+  const ks=Object.keys(HP).sort().filter(k=>k>=now).slice(0,48);
+  if(!ks.length){el.innerHTML='';return}
+  const grp=[];let cur=null;
+  ks.forEach(k=>{const c=chg(k,-6);if(c!==null&&c<=-3){if(cur&&hAdd(cur.e,1)===k){cur.e=k;cur.m=Math.min(cur.m,c)}else{cur={s:k,e:k,m:c};grp.push(cur)}}});
+  const fm=k=>Number(k.slice(5,7))+'/'+Number(k.slice(8,10))+' '+Number(k.slice(11))+'時';
+  const r=rateW(HW[1]);
+  let o="<div class='card'><b>今後48時間：気圧が急に下がる時間帯</b>";
+  o+=grp.length?grp.map(g=>`<div class='item'><span>${fm(g.s)}〜${fm(g.e)}</span><span>6時間で最大 ${g.m.toFixed(1)}hPa下降</span></div>`).join(''):"<p class='sub'>6時間で3hPa以上下がる時間帯は予報にありません。</p>";
+  if(r.a!==null)o+=`<p class='sub'>過去の頭痛では、開始前6時間に3hPa以上下がっていた割合が ${r.a}%（全時間帯は ${r.b}%）でした。${r.n<5?'記録がまだ少ないため参考程度です。':''}</p>`;
+  el.innerHTML=o+'</div>'}
+$('#hpc').onclick=()=>{HP={};PR={};try{localStorage.removeItem('headache-hp-v1');localStorage.removeItem(KP)}catch(e){}syncSoon();$('#hps').textContent='消去しました';renderRec()};
+function rng(k,a){const s=a<0?a:0,e=a<0?0:a,v=[];for(let i=s;i<=e;i++){const x=hv(hAdd(k,i));if(x===null)return null;v.push(x)}return Math.max(...v)-Math.min(...v)}
+const HWT=[{lb:'開始の3時間前〜',a:-3,th:1.5},{lb:'6時間前〜',a:-6,th:3},{lb:'12時間前〜',a:-12,th:4},{lb:'〜開始後3時間',a:3,th:1.5},{lb:'〜開始後6時間',a:6,th:3}];
+const MN={fall:'下降',rise:'上昇',rng:'変動幅'};
+const mval=(k,w,m)=>m==='rng'?rng(k,w.a):chg(k,w.a);
+const mhit=(c,w,m)=>m==='fall'?c<=-w.th:c>=w.th;
+function cell(w,m){const f=arr=>arr.length?Math.round(arr.filter(c=>mhit(c,w,m)).length/arr.length*100):null;
+  const c=onsets().map(k=>mval(k,w,m)).filter(x=>x!==null),bc=Object.keys(HP).map(k=>mval(k,w,m)).filter(x=>x!==null);
+  return{a:f(c),n:c.length,x:c.filter(v=>mhit(v,w,m)).length,b:f(bc)}}
+function hrAna(){const el=$('#hrout');
+  if(!EV.some(x=>x.k==='h')||!Object.keys(HP).length){el.innerHTML="<div class='card'><b>頭痛の前後の気圧変化（時間単位）</b><p class='sub'>時刻つきの頭痛記録と、時間ごとの気圧データの貼り付けが必要です。</p></div>";return}
+  const best={fall:0,rise:0,rng:0};
+  let o=`<div class='card'><b>頭痛の前後の気圧変化（時間単位）</b><p class='sub'>時刻が記録されている頭痛の開始 ${onsets().length} 回（12:00ちょうどの記録は時刻不明として除外／4時間以上あけて数えます）。各欄：頭痛開始時の割合 / 全時間帯の割合。しきい値は括弧内（hPa）。</p><div class='wrap'><table style='width:100%;border-collapse:collapse;font-size:13px'><tr><th></th>${Object.keys(MN).map(m=>`<th>${MN[m]}</th>`).join('')}</tr>`;
+  HWT.forEach(w=>{o+=`<tr style='border-top:1px solid var(--bd)'><td style='padding:6px 4px'>${w.lb}<br><span class='sub'>(${w.th})</span></td>`;
+    Object.keys(MN).forEach(m=>{const r=cell(w,m);
+      if(r.a===null||r.b===null){o+="<td class='sub'>–</td>";return}
+      const hi=r.n>=5&&r.a-r.b>=15;if(r.n>=5)best[m]=Math.max(best[m],r.a-r.b);
+      o+=`<td style='text-align:center${hi?';color:var(--hi);font-weight:700':''}'>${r.a}% / ${r.b}%${hi?' ⚠':''}</td>`});
+    o+='</tr>'});
+  const hi=Object.keys(MN).filter(m=>best[m]>=15);
+  o+='</table></div><p>'+(hi.length?`${hi.map(m=>MN[m]).join('・')}で、頭痛の開始時の割合が全時間帯より高い傾向があります。`+(hi.includes('fall')&&hi.includes('rise')?'下がるときだけでなく、上がるときも関係している可能性があります。':''):'下降・上昇・変動幅のどれが関連するか、まだはっきりしません（5回以上の記録で比較します）。')+"</p><p class='sub'>「変動幅」は、期間内の最大と最小の差です（上がって下がる動きも含みます）。⚠は全時間帯より15ポイント以上高く、5回以上の記録がある場合に付きます。</p></div>";
+  el.innerHTML=o}
+function hrPre(){const el=$('#hrpre'),now=hKey(new Date()),ks=Object.keys(HP).sort().filter(k=>k>=now).slice(0,48);
+  if(!ks.length){el.innerHTML='';return}
+  const fm=k=>Number(k.slice(5,7))+'/'+Number(k.slice(8,10))+' '+Number(k.slice(11))+'時',w=HWT[1];
+  const grpOf=m=>{const g=[];let cur=null;ks.forEach(k=>{const c=chg(k,-6);if(c!==null&&(m==='fall'?c<=-3:c>=3)){if(cur&&hAdd(cur.e,1)===k){cur.e=k;cur.m=m==='fall'?Math.min(cur.m,c):Math.max(cur.m,c)}else{cur={s:k,e:k,m:c};g.push(cur)}}});return g};
+  let o="<div class='card'><b>今後48時間：気圧が急に動く時間帯</b> <span class='fcb'>予報値</span>";
+  [['fall','下降'],['rise','上昇']].forEach(([m,n])=>{const g=grpOf(m),r=cell(w,m);
+    o+=`<p style='margin:10px 0 2px'><b>${n}</b>（6時間で3hPa以上）</p>`+(g.length?g.map(x=>`<div class='item'><span>${fm(x.s)}〜${fm(x.e)}</span><span>最大 ${x.m>0?'+':''}${x.m.toFixed(1)}hPa</span></div>`).join(''):"<p class='sub'>該当なし</p>");
+    if(r.a!==null)o+=`<p class='sub'>過去の頭痛では、開始前6時間に${n}していた割合が ${r.a}%（全時間帯 ${r.b}%）${r.n<5?'。記録が少ないため参考程度':''}</p>`});
+  el.innerHTML=o+'</div>'}
+const TY={};
+function showDbg(){const ty=Object.entries(TY).sort((a,b)=>b[1]-a[1]).slice(0,30);
+  let h='';if(DBG.length)h+='<br>服用関連の記録の例：<br><small>'+DBG.map(esc).join('<br>')+'</small>';
+  h+='<br>その他の記録の種類（診断用）：<br><small>'+(ty.map(([k,n])=>esc(k)+' ×'+n).join('<br>')||'なし')+'</small>';
+  $('#hst').innerHTML+=h}
+function rebuildPR(){const g={};Object.keys(HP).forEach(k=>(g[k.slice(0,10)]=g[k.slice(0,10)]||[]).push(HP[k]));
+  for(const d in g){const a=g[d];PR[d]={m:+(a.reduce((x,y)=>x+y)/a.length).toFixed(1),lo:Math.min(...a),hi:Math.max(...a)}}}
+function restore(txt){try{const o=JSON.parse(txt);
+  if(o&&o.v===2){Object.assign(D,o.D||{});EV=EV.concat(o.EV||[]);Object.assign(HP,o.HP||{});Object.assign(LOCK,o.LOCK||{});Object.assign(META,o.META||{});Object.assign(WX,o.WX||{});Object.assign(BT,o.BT||{})}else Object.assign(D,o);
+  store();saveEV();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP))}catch(e){}rebuildPR();syncSoon();renderRec();load();
+  $('#imps').textContent='復元しました（記録のある日：'+Object.keys(D).length+'日）'}catch(e){$('#imps').textContent='読み取れませんでした。保存したJSONファイルか確認してください。'}}
+$('#impf').onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text())};
+$('#impb').onclick=()=>restore($('#imp').value);
+let LSTALL=false;
+function renderLst(){
+  const ds=Object.keys(D).sort().reverse(),sym=ds.filter(d=>D[d].pain>0||D[d].meds||D[d].period),cnt=f=>ds.filter(d=>f(D[d])).length;
+  let o=`<div class='card'><b>読み込み状況</b><p>記録のある日：${ds.length}日（${ds.length?ds[ds.length-1]+' 〜 '+ds[0]:'なし'}）<br>頭痛の日：${cnt(r=>r.pain>0)}日／生理の日：${cnt(r=>r.period)}日／服用のあった日：${cnt(r=>r.meds)}日<br>時刻つきの記録：頭痛${EV.filter(x=>x.k==='h').length}件・服用${EV.filter(x=>x.k==='m').length}件<br>気圧データ：${Object.keys(HP).length}時間分</p></div>`;
+  const rows=LSTALL?ds:sym,byD={};EV.forEach(x=>{const d=x.t.slice(0,10);(byD[d]=byD[d]||[]).push(x)});
+  o+=`<div class='card'><label style='margin:0'><input type='checkbox' id='lall' ${LSTALL?'checked':''} style='width:auto'> 症状のない日も表示（全${ds.length}日）</label>`;
+  o+=rows.slice(0,200).map(d=>{const r=D[d],ev=(byD[d]||[]).map(x=>x.t.slice(11)+(x.k==='h'?' 頭痛'+x.v:' 服用'+(x.v==='服用'?'':'：'+x.v))).join('　');
+    return `<div class='item' style='display:block'><b>${d}</b>　${r.period?'🩸生理　':''}${r.pain>0?'頭痛 '+r.pain+'　':''}${r.meds?'💊'+esc(r.meds)+'　':''}${isn(pm(d))?`<span class='sub'>${pm(d)}hPa</span>`:''}${ev?`<div class='sub'>${esc(ev)}</div>`:''}</div>`}).join('')||`<p class='sub'>記録がありません</p>`;
+  if(rows.length>200)o+=`<p class='sub'>新しい順に200日分を表示しています（全${rows.length}日）</p>`;
+  $('#lstout').innerHTML=o+'</div>';$('#lall').onchange=e=>{LSTALL=e.target.checked;renderLst()}}
+// ---- サーバー保存（db） ----
+let DBH=null,UID=null,KNOWN=new Set(),syncT=null,pushing=false;const LASTJ={};
+const setSt=t=>{const e=$('#dbst');if(e)e.textContent=t};
+function syncSoon(){if(!DBH)return;clearTimeout(syncT);syncT=setTimeout(pushAll,1500)}
+async function pushAll(){if(!DBH||pushing)return;pushing=true;
+  try{const col=DBH.collection('data/users/'+UID),W={},E={};
+    const grp=(pref,len,obj)=>Object.keys(obj).forEach(k=>{const id=pref+k.slice(0,len);(W[id]=W[id]||{})[k]=obj[k]});
+    grp('d_',4,D);grp('h_',7,HP);grp('w_',4,WX);if(Object.keys(LOCK).length)W['l_all']=LOCK;if(Object.keys(META).length)W['m_all']=META;EV.forEach(x=>{const id='e_'+x.t.slice(0,4);(E[id]=E[id]||[]).push(x)});
+    const all=new Set();
+    if(W['m_all']){try{const sn=await col.doc('m_all').get();if(sn.exists){const cv=(sn.data()||{}).v||{};for(const k in cv)if(META[k]===undefined)META[k]=JSON.parse(JSON.stringify(cv[k]))}}catch(e){}}
+    for(const id of Object.keys(W)){all.add(id);const j=JSON.stringify(W[id]);if(LASTJ[id]!==j){await col.doc(id).set({v:W[id]});LASTJ[id]=j}}
+    for(const id of Object.keys(E)){all.add(id);const j=JSON.stringify(E[id]);if(LASTJ[id]!==j){await col.doc(id).set({v:E[id]});LASTJ[id]=j}}
+    for(const id of [...KNOWN])if(!all.has(id)){await col.doc(id).delete();delete LASTJ[id]}
+    KNOWN=all;setSt('サーバーに保存済み（'+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）')
+  }catch(e){setSt('サーバー保存に失敗しました：'+((e&&(e.code||e.message))||e))}
+  pushing=false}
+let LTAB='h';
+const wd=d=>'日月火水木金土'[parse(d).getDay()];
+const fd=d=>`${d.slice(0,4)}/${Number(d.slice(5,7))}/${Number(d.slice(8))}(${wd(d)})`;
+function periods(){const ds=Object.keys(D).filter(d=>D[d].period).sort(),o=[];ds.forEach(d=>{const l=o[o.length-1];if(l&&diff(l.e,d)<=1)l.e=d;else o.push({s:d,e:d})});return o}
+function renderLst(){
+  const ds=Object.keys(D).sort().reverse(),byD={};
+  EV.forEach(x=>{const d=x.t.slice(0,10);(byD[d]=byD[d]||[]).push(x)});
+  let o=`<div class='seg'>${[['h','頭痛'],['p','生理']].map(([k,n])=>`<button data-k='${k}' class='${LTAB===k?'on':''}'>${n}</button>`).join('')}</div>`;
+  o+=`<p class='sub' style='margin:0 0 10px'>記録のある日 ${ds.length}日${ds.length?`（${ds[ds.length-1]} 〜 ${ds[0]}）`:''}／気圧 ${Object.keys(HP).length}時間分</p><div class='card'>`;
+  if(LTAB==='h'){
+    const hd=ds.filter(d=>D[d].pain>0),rows=LSTALL?ds:hd;
+    o+=`<div class='row2'><b>頭痛 ${hd.length}日</b><label style='margin:0'><input type='checkbox' id='lall' ${LSTALL?'checked':''} style='width:auto'> 症状のない日も表示</label></div><p class='sub' style='margin:6px 0'>凡例：0 なし／3 軽度／4 あり（強さ不明）／5 中等度／8 重度（手入力は1〜10）</p>`;
+    o+=rows.slice(0,200).map(d=>{const r=D[d],t=(byD[d]||[]).filter(x=>x.k==='h').map(x=>x.t.slice(11)+'（'+x.v+'）').join('　');
+      return `<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(d)}</span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${t?`<div class='sub'>${esc(t)}</div>`:''}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
+    if(rows.length>200)o+=`<p class='sub'>新しい順に200日分を表示（全${rows.length}日）</p>`;
+  }else if(LTAB==='m'){
+    const ev=EV.filter(x=>x.k==='m').sort((a,b)=>a.t<b.t?1:-1),evd=new Set(ev.map(x=>x.t.slice(0,10))),extra=ds.filter(d=>D[d].meds&&!evd.has(d));
+    o+=`<b>服用 ${ev.length+extra.length}件</b>`;
+    o+=ev.slice(0,200).map(x=>`<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(x.t.slice(0,10))} ${x.t.slice(11)}</span><span>${esc(x.v)}</span></div>${x.raw?`<details><summary class='sub'>元データ</summary><small style='word-break:break-all'>${esc(x.raw)}</small></details>`:''}</div>`).join('');
+    o+=extra.slice(0,100).map(d=>`<div class='item'><span class='dt'>${fd(d)}</span><span>${esc(D[d].meds)}</span></div>`).join('');
+    if(!ev.length&&!extra.length)o+=`<p class='sub'>服用の記録がありません</p>`;
+  }else{
+    const asc=periods().map((p,i,a)=>({...p,c:i?diff(a[i-1].s,p.s):null})),cy=asc.map(p=>p.c).filter(c=>c>=15&&c<=60);
+    o+=`<div class='row2'><b>生理 ${asc.length}回</b><span class='sub'>${cy.length?'平均周期 約'+Math.round(cy.reduce((a,b)=>a+b)/cy.length)+'日':''}</span></div>`;
+    o+=asc.slice().reverse().map(p=>`<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(p.s)}${p.e!==p.s?' 〜 '+fd(p.e).slice(5):''}</span><span>${diff(p.s,p.e)+1}日間</span></div>${p.c?`<div class='sub'>前回の開始から ${p.c}日</div>`:''}</div>`).join('')||`<p class='sub'>生理の記録がありません</p>`;
+  }
+  $('#lstout').innerHTML=o+'</div>';
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{LTAB=b.dataset.k;renderLst()});
+  const la=$('#lall');if(la)la.onchange=e=>{LSTALL=e.target.checked;renderLst()}}
+const IMPEV=[];
+function purgeOrphans(){let ch=false;Object.keys(D).forEach(d=>{if(d<'2000-01-01'){delete D[d];ch=true}});const ks=Object.keys(D).sort();
+  EV=EV.filter(x=>x.k!=='m');
+  const md=new Set(EV.filter(x=>x.k==='m').map(x=>x.t.slice(0,10)));
+  ks.forEach((d,i)=>{const r=D[d];
+    if(r.meds){r.meds='';ch=true}
+    if(r.pain>0||r.period||r.meds||ks.length<2)return;
+    const nb=[ks[i-1],ks[i+1]].filter(Boolean).map(k=>Math.abs(diff(d,k)));
+    if(Math.min(...nb)>400){delete D[d];ch=true}});
+  if(ch){store();saveEV()}}
+function addHP(txt){try{
+  let t,v;
+  try{const j=JSON.parse(txt);t=j.hourly.time;v=j.hourly.surface_pressure}
+  catch(e){const a=/\x22time\x22\s*:\s*\[([^\]]*)\]/.exec(txt),b=/\x22surface_pressure\x22\s*:\s*\[([^\]]*)\]/.exec(txt);
+    if(!a||!b)throw 0;t=a[1].split(',').map(s=>s.trim().replace(/\x22/g,''));v=b[1].split(',').map(s=>s.trim()==='null'?null:Number(s))}
+  let n=0;t.forEach((s,i)=>{if(v[i]!=null&&!isNaN(v[i])){HP[s.slice(0,13)]=v[i];n++}});
+  if(!n)throw 0;
+  rebuildPR();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(e){}syncSoon();
+  $('#hpt').value='';$('#hps').textContent=n+'時間分を追加しました（合計'+Object.keys(HP).length+'時間）';renderRec()
+}catch(e){$('#hps').textContent='読み取れませんでした。気圧データ全体をコピーしましたか？'}}
+$('#hpb').onclick=()=>addHP($('#hpt').value);
+$('#hpt').oninput=()=>{if($('#hpt').value.length>500)addHP($('#hpt').value)};
+$('#hpp').onclick=async()=>{if(PASTING)return;PASTING=true;ARM=0;try{addHP(await navigator.clipboard.readText())}catch(e){$('#hps').textContent='クリップボードを読めませんでした（'+((e&&e.name)||'不明')+'）。下の欄を長押しして貼り付けてください。'}PASTING=false};
+function evChips(){const n={};
+  EV.filter(x=>x.k==='m'&&x.v!=='服用').forEach(x=>n[x.v]=(n[x.v]||0)+1);
+  Object.values(D).forEach(r=>(r.meds||'').split(/[、,]/).map(s=>s.trim()).filter(s=>s&&!/^(服用|ヘルスケア記録\d+件)$/.test(s)).forEach(s=>n[s]=(n[s]||0)+1));
+  const ks=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6);
+  $('#evc').innerHTML=ks.map((k,i)=>`<span class='qc' data-i='${i}' style='display:inline-block;padding:3px 10px;margin:4px 4px 0 0;border:1px solid var(--bd);border-radius:99px;font-size:13px;background:var(--bg)'>${esc(k)}</span>`).join('');
+  document.querySelectorAll('#evc .qc').forEach(c=>c.onclick=()=>{$('#evm').value=ks[+c.dataset.i]})}
+let LOCK={};try{LOCK=JSON.parse(localStorage.getItem('headache-lock-v1')||'{}')}catch(e){}
+const PLACES={'久留米':[33.32,130.51],'福岡':[33.59,130.40],'広島':[34.39,132.46],'大阪':[34.69,135.50],'名古屋':[35.18,136.91],'東京':[35.68,139.69],'仙台':[38.27,140.87],'札幌':[43.06,141.35],'那覇':[26.21,127.68],'その他（緯度経度を入力）':['','']};
+$('#tpl').innerHTML=Object.keys(PLACES).map(k=>`<option>${k}</option>`).join('');
+function saveLock(){try{localStorage.setItem('headache-lock-v1',JSON.stringify(LOCK))}catch(e){}syncSoon()}
+function renderLock(){const ks=Object.keys(LOCK).sort();$('#tls').textContent=ks.length?'旅行先として指定中：'+ks.map(d=>d.slice(5)+' '+LOCK[d]).join('、'):''}
+function trLink(){const f=$('#tf').value,t=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=$('#tpl').value.replace(/（.*/,'');
+  if(!f||!la||!lo){$('#tlk').innerHTML='';return}
+  const u=(diff(f,today)>85?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast')+`?latitude=${la}&longitude=${lo}&hourly=surface_pressure&start_date=${f}&end_date=${t}&timezone=Asia%2FTokyo`;
+  $('#tlk').innerHTML=`<a href='${u.replace(/&/g,'&amp;')}' target='_blank' rel='noopener'>▶ ${esc(lab)}の気圧データを開く（${f}〜${t}）</a>`}
+$('#tpl').onchange=()=>{const p=PLACES[$('#tpl').value];$('#tla').value=p[0];$('#tlo').value=p[1];trLink()};
+['tla','tlo','tf','tt'].forEach(i=>$('#'+i).onchange=trLink);
+$('#tla').value=PLACES['久留米'][0];$('#tlo').value=PLACES['久留米'][1];
+$('#tpp').onclick=async()=>{let x;try{x=await navigator.clipboard.readText()}catch(e){x=$('#hpt').value}addHP(x,{lock:$('#tpl').value.replace(/（.*/,'')})};
+$('#tcl').onclick=()=>{LOCK={};saveLock();renderLock()};
+renderLock();
+function addHP(txt,opt){opt=opt||{};try{
+  if(/\x22daily\x22\s*:/.test(txt)||/temperature_2m_max/.test(txt))return addWX(txt);
+  let t,v,part=false;
+  try{const j=JSON.parse(txt);t=j.hourly.time;v=j.hourly.surface_pressure}
+  catch(e){const b=/\x22surface_pressure\x22\s*:\s*\[([^\]]*)/.exec(txt),tm=(txt.match(/\d{4}-\d\d-\d\dT\d\d:\d\d/g)||[]);
+    if(!b||!tm.length)throw 0;
+    v=b[1].split(',').map(x=>{x=x.trim();return x===''||x==='null'?null:Number(x)});
+    if(!/\]\s*\}\s*\}?\s*$/.test(String(txt).trim())){v.pop();part=true}
+    t=tm.slice(0,v.length)}
+  let n=0,sk=0;const days=new Set(),fcm={},nowKey=hKey(new Date());
+  t.forEach((s,i)=>{if(v[i]==null||isNaN(v[i]))return;const d=s.slice(0,10);
+    if(!opt.lock&&LOCK[d]){sk++;return}
+    const hk=s.slice(0,13),hh=Number(s.slice(11,13));HP[hk]=v[i];n++;if(opt.lock)days.add(d);if(fcm[d]===undefined)fcm[d]=24;if(hk>nowKey)fcm[d]=Math.min(fcm[d],hh)});
+  if(!n)throw 0;
+  META.fcd=Object.assign({},META.fcd||{},fcm);
+  days.forEach(d=>LOCK[d]=opt.lock);if(days.size){saveLock();renderLock()}META.hp=today;saveMeta();
+  rebuildPR();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(e){}syncSoon();
+  $('#hpt').value='';$('#hps').textContent=n+'時間分を追加しました（合計'+Object.keys(HP).length+'時間）'+(part?'。コピーが途中で切れていたため、読み取れた分のみです':'')+(sk?`。旅行先に指定した日の${sk}時間分は上書きしていません`:'');renderRec()
+}catch(e){const q=String(txt||'');$('#hps').textContent='読み取れませんでした（受け取った文字数 '+q.length+'／先頭：'+q.slice(0,30).replace(/\s+/g,' ')+'）'+((e&&e.message)?'／'+e.message:'')+(q.length>200&&!/surface_pressure\x22\s*:\s*\[/.test(q)?'。気圧の数値の部分が含まれていません（コピーが途中で切れています）':'。気圧データ全体をコピーしましたか？')}}
+let CR=30,CO=0;
+function chart(){
+  const N=CR,W=340,top=10,bot=120,end=add(today,-CO*N),ds=[];
+  for(let i=N-1;i>=0;i--)ds.push(add(end,-i));
+  const wk=N>90,bins=[];
+  if(wk){for(let i=0;i<ds.length;i+=7)bins.push(ds.slice(i,i+7))}else ds.forEach(d=>bins.push([d]));
+  const sx=W/bins.length;
+  const bv=bins.map(b=>{const rs=b.map(d=>D[d]).filter(Boolean),ps=b.map(d=>pm(d)).filter(isn);
+    return{val:wk?rs.filter(r=>r.pain>0).length*10/7:Math.max(0,...rs.map(r=>r.pain)),per:rs.some(r=>r.period),p:ps.length?ps.reduce((a,c)=>a+c)/ps.length:null}});
+  const all=bv.map(x=>x.p).filter(isn),lo=Math.min(990,...all),hi=Math.max(1030,...all);
+  let s='';
+  bv.forEach((x,i)=>{
+    if(x.per)s+=`<rect x="${i*sx}" y="${top}" width="${sx}" height="${bot-top}" fill="var(--pk)"/>`;
+    if(x.val>0){const h=x.val*(bot-top)/10,g=sx>4?1:0;s+=`<rect x="${i*sx+g}" y="${bot-h}" width="${Math.max(sx-2*g,.6)}" height="${h}" fill="var(--hi)" opacity=".75"/>`}});
+  const pts=bv.map((x,i)=>isn(x.p)?[i*sx+sx/2,bot-(x.p-lo)/(hi-lo)*(bot-top)]:null),fb=bins.map(b=>b.some(fcDay));
+  let path='',dash='';
+  pts.forEach((p,i)=>{if(!p||!i||!pts[i-1])return;const q=pts[i-1],seg='M'+q[0].toFixed(1)+' '+q[1].toFixed(1)+'L'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';if(fb[i])dash+=seg;else path+=seg});
+  const md=d=>d.slice(5).replace('-','/');
+  s+=`<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--bd)"/><path d="${path}" fill="none" stroke="var(--ac)" stroke-width="2"/><path d="${dash}" fill="none" stroke="var(--ac)" stroke-width="2" stroke-dasharray="3 3" opacity=".65"/>`;
+  s+=`<text x="2" y="${top+8}" font-size="9" fill="var(--sub)">${Math.round(hi)}hPa</text><text x="2" y="${bot-3}" font-size="9" fill="var(--sub)">${Math.round(lo)}</text>`;
+  s+=`<text x="0" y="140" font-size="10" fill="var(--sub)">${md(ds[0])}</text><text x="${W/2}" y="140" font-size="10" text-anchor="middle" fill="var(--sub)">${md(ds[Math.floor(N/2)])}</text><text x="${W}" y="140" font-size="10" text-anchor="end" fill="var(--sub)">${md(ds[N-1])}</text>`;
+  $('#chart').innerHTML=s;
+  $('#crng').textContent=ds[0]+' 〜 '+ds[N-1];
+  $('#clg').textContent=wk?'棒＝週あたりの頭痛日数／線＝週の平均気圧（破線＝予報値）／ピンク＝生理を含む週':'棒＝頭痛の強さ／線＝気圧（破線＝予報値）／ピンクの背景＝生理中';
+  $('#cnext').style.visibility=CO>0?'visible':'hidden'}
+$('#cr').onchange=()=>{CR=+$('#cr').value;CO=0;chart()};
+$('#cprev').onclick=()=>{CO++;chart()};
+$('#cnext').onclick=()=>{if(CO>0){CO--;chart()}};
+let RFT='';
+function restore(txt){let o;
+  try{o=JSON.parse(txt)}catch(e){$('#imps').textContent='JSONとして読み取れませんでした。ファイルを選んだあと「復元」を押しましたか？ 空の場合や、途中で切れている場合もこの表示になります。';return}
+  try{
+    if(o&&o.v===2){Object.assign(D,o.D||{});EV=EV.concat(o.EV||[]);Object.assign(HP,o.HP||{});Object.assign(LOCK,o.LOCK||{});Object.assign(META,o.META||{});Object.assign(WX,o.WX||{});Object.assign(BT,o.BT||{})}else Object.assign(D,o);
+    purgeOrphans();store();saveEV();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP))}catch(e){}
+    saveLock();rebuildPR();renderRec();load();renderLock();
+    $('#imps').textContent='復元しました（記録のある日 '+Object.keys(D).length+'日／時刻つき頭痛 '+EV.filter(x=>x.k==='h').length+'件／気圧 '+Object.keys(HP).length+'時間）'
+  }catch(e){$('#imps').textContent='復元中にエラーが出ました：'+((e&&e.message)||e)}}
+$('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{RFT=await f.text()}catch(x){RFT=''}
+  $('#imps').textContent=RFT?`「${f.name}」を選びました（${Math.round(RFT.length/1024)}KB）。下の「復元」を押してください。`:'ファイルを読めませんでした。'};
+$('#impb').onclick=()=>restore(($('#imp').value||'').trim()||RFT);
+let META={};try{META=JSON.parse(localStorage.getItem('headache-meta-v1')||'{}')}catch(e){}
+function saveMeta(){try{localStorage.setItem('headache-meta-v1',JSON.stringify(META))}catch(e){}syncSoon();renderStatus()}
+const LVT=['OK','そろそろ','要更新'],fmtD=d=>d.slice(5).replace('-','/');
+function hLevel(){
+  if(!META.imp)return Object.keys(D).length?{l:1,txt:'最終取り込み 未記録',why:'一度取り込むと日付が表示されます',msg:''}:{l:2,txt:'まだ取り込んでいません',msg:'ヘルスケアのデータを取り込んでください。'};
+  const n=diff(META.imp,today),l=n>=31?2:n>=15?1:0;
+  return{l,txt:`最終取り込み ${fmtD(META.imp)}（${n<=0?'今日':n+'日前'}）${META.impLatest?'／最新の記録 '+fmtD(META.impLatest):''}`,
+    why:l===2?`${n}日たっています（31日以上）`:l===1?`${n}日たっています（15日以上）`:'',msg:l===2?`ヘルスケアの最終取り込みは${fmtD(META.imp)}（${n}日前）です。最近の頭痛が反映されていません。`:''}}
+const fcDay=d=>{const f=META.fcd&&META.fcd[d];return f!==undefined?f<24:d>today};
+const fcKey=k=>{const f=META.fcd&&META.fcd[k.slice(0,10)];return f!==undefined?Number(k.slice(11))>=f:k>hKey(new Date())};
+function missingP(){const old=[],rec=[],fc=[];Object.keys(D).forEach(d=>{if(!(D[d].pain>0))return;
+  if(!isn(pm(d)))(diff(d,today)>88?old:rec).push(d);else if(d<today&&fcDay(d))(diff(d,today)>88?old:fc).push(d)});
+  return{rec:rec.sort(),old:old.sort(),fc:fc.sort()}}
+function pLevel(){const ks=Object.keys(HP).sort(),m=missingP(),end=ks.length?ks[ks.length-1].slice(0,10):null,act=ks.filter(k=>!fcKey(k)),la=act.length?act[act.length-1].slice(0,10):null;
+  const info=end?`最終追加 ${META.hp?fmtD(META.hp):'未記録'}／実績値は ${la?fmtD(la):'なし'} まで／予報は ${fmtD(end)} まで`:'まだ追加していません';
+  if(m.rec.length)return{l:2,txt:info,why:`気圧のない頭痛日が${m.rec.length}日あります（${fmtD(m.rec[0])}〜${fmtD(m.rec[m.rec.length-1])}）`,msg:`気圧データがない頭痛日が${m.rec.length}日あります（${fmtD(m.rec[0])}〜）。最終追加は${META.hp?fmtD(META.hp):'不明'}です。「気圧・天気を更新」を押してください。`};
+  if(m.fc.length)return{l:1,txt:info,why:`予報値のままの頭痛日が${m.fc.length}日あります（更新すると実績値に置き換わります）`,msg:''};
+  if(m.old.length)return{l:1,txt:info,why:`92日より前で、気圧がない（または予報値の）頭痛日が${m.old.length}日あります`,msg:''};
+  return{l:0,txt:info,why:'',msg:''}}
+function renderMissing(){const e=$('#mlk');if(!e)return;const m=missingP(),rc=m.rec.concat(m.fc).sort(),h=[];
+  if(rc.length){const n=Math.min(92,diff(rc[0],today)+1);
+    h.push(`<a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=${n}&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>▶ 頭痛日の気圧を取得（${fmtD(rc[0])}〜／過去${n}日＋予報）</a>`)}
+  if(m.old.length){const u=`https://archive-api.open-meteo.com/v1/archive?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;start_date=${add(m.old[0],-1)}&amp;end_date=${add(m.old[m.old.length-1],1)}&amp;timezone=Asia%2FTokyo`;
+    h.push(`<a class='lk' href='${u}' target='_blank' rel='noopener'>▶ 92日より前の分を取得（${fmtD(m.old[0])}〜${fmtD(m.old[m.old.length-1])}）</a>`)}
+  e.innerHTML=h.length?`<p class='sub' style='margin:8px 0 0'>気圧のない・予報値のままの頭痛日用</p>`+h.join('<br>')+(m.old.length?`<p class='sub' style='margin:4px 0 0'>古い分はデータが大きく、貼り付けに少し時間がかかります。</p>`:''):''}
+function renderStatus(){const h=hLevel(),p=pLevel();
+  const row=(n,x)=>`<div class='row2' style='padding:8px 0;border-top:1px solid var(--bd);align-items:center'><div><b>${n}</b><div class='sub'>${esc(x.txt)}</div>${x.why?`<div class='sub' style='font-weight:600'>${esc(x.why)}</div>`:''}</div><span class='lv lv${x.l}'>${LVT[x.l]}</span></div>`;
+  $('#stat').innerHTML=`<div class='card' style='padding-top:10px'><b>データの状態</b>${row('ヘルスケア',h)}${row('気圧',p)}${row('天気',wLevel())}</div>`;
+  let dis=null;try{dis=localStorage.getItem('headache-dis')}catch(e){}
+  const msgs=[h.msg,p.msg].filter(Boolean);
+  $('#bn').innerHTML=msgs.length&&dis!==today?`<div class='card' style='border-color:var(--hi);display:flex;gap:10px;align-items:center'><div style='flex:1;font-size:14px'>🔔 ${msgs.map(esc).join('<br>')}</div><button id='bnx' style='border:0;background:transparent;color:var(--sub);font:inherit;padding:6px'>今日は閉じる</button></div>`:'';
+  renderMissing();renderWx();
+  const x=$('#bnx');if(x)x.onclick=()=>{try{localStorage.setItem('headache-dis',today)}catch(e){}renderStatus()}}
+const _rr=renderRec;renderRec=function(){_rr();renderStatus()};
+const SEV={3:'軽度',4:'あり',5:'中等度',8:'重度'},sg=v=>(v<0?'↓':v>0?'↑':'±')+Math.abs(v).toFixed(1);
+const sp=(txt,v,a,b)=>Math.abs(v)>=b?`<span class='pv2'>${txt}</span>`:Math.abs(v)>=a?`<span class='pv1'>${txt}</span>`:txt;
+function presLine(d){const m=pm(d);if(!isn(m))return '';
+  const pv=pm(add(d,-1)),p=PR[d],bits=[];
+  if(isn(pv)){const c=m-pv;bits.push(sp('前日比 '+sg(c),c,2,4))}
+  if(p&&isn(p.lo)){const w=p.hi-p.lo;bits.push(sp('日内の幅 '+w.toFixed(1),w,5,8))}
+  return '気圧 '+Math.round(m)+'hPa'+(bits.length?'（'+bits.join('／')+'）':'')+(fcDay(d)?" <span class='fcb'>予報値</span>":'')}
+function renderLst(){
+  const ds=Object.keys(D).sort().reverse(),byD={};
+  EV.forEach(x=>{const d=x.t.slice(0,10);(byD[d]=byD[d]||[]).push(x)});
+  let o=`<div class='seg'>${[['h','頭痛'],['p','生理']].map(([k,n])=>`<button data-k='${k}' class='${LTAB===k?'on':''}'>${n}</button>`).join('')}</div>`;
+  o+=`<p class='sub' style='margin:0 0 10px'>記録のある日 ${ds.length}日${ds.length?`（${ds[ds.length-1]} 〜 ${ds[0]}）`:''}／気圧 ${Object.keys(HP).length}時間分</p><div class='card'>`;
+  if(LTAB==='h'){
+    const hd=ds.filter(d=>D[d].pain>0),rows=LSTALL?ds:hd;
+    o+=`<div class='row2'><b>頭痛 ${hd.length}日</b><label style='margin:0'><input type='checkbox' id='lall' ${LSTALL?'checked':''} style='width:auto'> 症状のない日も表示</label></div>`;
+    o+=`<p class='sub' style='margin:6px 0'>凡例：0 なし／3 軽度／4 あり（強さ不明）／5 中等度／8 重度。気圧の ↓ は下降、↑ は上昇（hPa）。</p><p class='sub' style='margin:0 0 6px'>色の目安：<span class='pv1'>橙＝やや大きい変動</span>／<span class='pv2'>赤＝大きい変動</span>（前日比 2・4hPa、6時間で 1.5・3hPa、日内の幅 5・8hPa 以上）</p>`;
+    o+=rows.slice(0,200).map(d=>{const r=D[d],pl=presLine(d),
+        ev=(byD[d]||[]).filter(x=>x.k==='h').map(x=>{const k=x.t.slice(0,13),b=chg(k,-6),a=chg(k,6);
+          return esc(x.t.slice(11)+'（'+(SEV[x.v]||x.v)+'）')+(b!==null?'　'+sp('前6時間 '+sg(b),b,1.5,3):'')+(a!==null?'／'+sp('後6時間 '+sg(a),a,1.5,3):'')});
+      return `<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(d)}</span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${pl?`<div class='sub'>${pl}</div>`:''}${ev.map(t=>`<div class='sub'>${t}</div>`).join('')}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
+    if(rows.length>200)o+=`<p class='sub'>新しい順に200日分を表示（全${rows.length}日）</p>`;
+  }else{
+    const asc=periods().map((p,i,a)=>({...p,c:i?diff(a[i-1].s,p.s):null})),cy=asc.map(p=>p.c).filter(c=>c>=15&&c<=60);
+    o+=`<div class='row2'><b>生理 ${asc.length}回</b><span class='sub'>${cy.length?'平均周期 約'+Math.round(cy.reduce((a,b)=>a+b)/cy.length)+'日':''}</span></div>`;
+    o+=asc.slice().reverse().map(p=>`<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(p.s)}${p.e!==p.s?' 〜 '+fd(p.e).slice(5):''}</span><span>${diff(p.s,p.e)+1}日間</span></div>${p.c?`<div class='sub'>前回の開始から ${p.c}日</div>`:''}</div>`).join('')||`<p class='sub'>生理の記録がありません</p>`;
+  }
+  $('#lstout').innerHTML=o+'</div>';
+  document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{LTAB=b.dataset.k;renderLst()});
+  const la=$('#lall');if(la)la.onchange=e=>{LSTALL=e.target.checked;renderLst()}}
+let ARM=0;
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.lk,#mlk a');if(a)ARM=1});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ARM===1)ARM=2});
+let PASTING=false;
+document.addEventListener('click',async e=>{if(ARM!==2||PASTING)return;
+  if(e.target.closest&&e.target.closest('#hpp,#hpt,#hpb,#tpp'))return;
+  ARM=0;PASTING=true;
+  try{const x=await navigator.clipboard.readText();if(/surface_pressure|temperature_2m/.test(x))addHP(x)}catch(err){}
+  PASTING=false},true);
+function fisherP(a,b,c,d){const n=a+b+c+d,r=a+b,k=a+c,lf=[0];for(let i=1;i<=n;i++)lf[i]=lf[i-1]+Math.log(i);
+  const lp=x=>lf[r]+lf[n-r]+lf[k]+lf[n-k]-lf[n]-lf[x]-lf[r-x]-lf[k-x]-lf[n-r-k+x],lo=Math.max(0,r+k-n),hi=Math.min(r,k),p0=lp(a);let p=0;
+  for(let x=lo;x<=hi;x++){const v=lp(x);if(v<=p0+1e-9)p+=Math.exp(v)}return Math.min(1,p)}
+function renderVerdict(){const el=$('#vdout');
+  const ph=Object.keys(D).filter(d=>D[d].pain>0).sort(),st=periodStarts();
+  if(ph.length<20){el.innerHTML=`<div class='card'><b>総合判定</b><p class='sub'>頭痛の記録が20日以上必要です。</p></div>`;return}
+  const seen=new Set(),all=[];spans().forEach(x=>{for(let d=x.s;d<=x.e;d=add(d,1))if(!seen.has(d)){seen.add(d);all.push(d)}});all.sort();
+  if(all.length<60){el.innerHTML=`<div class='card'><b>総合判定</b><p class='sub'>分析の対象期間が短い（${all.length}日）ため、判定できません。下の「分析の対象期間」を確認してください。</p></div>`;return}
+  const hs=new Set(ph),H=all.map(d=>hs.has(d)?1:0),idxOf=new Map(all.map((d,i)=>[d,i])),P=d=>pm(d),Pp=d=>pm(add(d,-1)),W=d=>WX[d],Wp=d=>WX[add(d,-1)];
+  const segs=[];{let s0=0;for(let i=1;i<=all.length;i++){if(i===all.length||diff(all[i-1],all[i])!==1){segs.push([s0,i]);s0=i}}}
+  const okP=d=>isn(P(d))&&isn(Pp(d)),okT=d=>W(d)&&isn(W(d).tm),okTp=d=>okT(d)&&Wp(d)&&isn(Wp(d).tm),okR=d=>W(d)&&isn(W(d).tx)&&isn(W(d).tn),okH=d=>W(d)&&isn(W(d).rh),okPr=d=>W(d)&&isn(W(d).pr),okS=d=>W(d)&&isn(W(d).sun);
+  const q=(arr,p)=>{const a=arr.filter(isn).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(a.length*p))]:null};
+  const PH=new Map();all.forEach(d=>{let p=null,n=null;for(const x of st){if(x<=d)p=x;else{n=x;break}}if(p&&n){const cl=diff(p,n);if(cl>=21&&cl<=45)PH.set(d,{rel:diff(n,d),since:diff(p,d)})}});
+  const okC=d=>PH.has(d),rel=d=>PH.get(d).rel,since=d=>PH.get(d).since,ovu=(META.ovu||[]);
+  const tmv=all.filter(okT).map(d=>W(d).tm),tLo=q(tmv,.2),tHi=q(tmv,.8),dr=d=>P(d)-Pp(d),mens=d=>st.some(s=>{const k=diff(s,d);return k>=-2&&k<=3});
+  const dropAt=x=>{const a=pm(x),b=pm(add(x,-1));return isn(a)&&isn(b)?a-b<=-3:null},rainAt=x=>WX[x]&&isn(WX[x].pr)?WX[x].pr>=1:null,
+    tdAt=x=>{const a=WX[x],b=WX[add(x,-1)];return a&&b&&isn(a.tm)&&isn(b.tm)?a.tm-b.tm<=-3:null};
+  const lagN=k=>k===-2?'頭痛の2日前':k===-1?'頭痛の前日':k===1?'頭痛の翌日':'頭痛の2日後';
+  const lagF=(cat,nm,at,sf)=>[-2,-1,1,2].map(k=>[cat,lagN(k)+nm+(k===1?`（${sf}の前日に頭痛）`:k===2?`（${sf}の前々日に頭痛）`:''),d=>at(add(d,k))!==null,d=>at(add(d,k))===true]);
+  const F=[
+    ['生理周期','生理の2日前〜3日後',null,mens],
+    ['生理周期','月経期（生理の開始〜3日目）',okC,d=>since(d)<=3],
+    ['生理周期','月経前（次の生理の2日前〜前日）',okC,d=>rel(d)>=-2&&rel(d)<=-1],
+    ['生理周期','排卵期（次の生理の16〜12日前・推定）',okC,d=>rel(d)>=-16&&rel(d)<=-12],
+    ['生理周期','卵胞期（生理の4日目〜排卵期の前）',okC,d=>since(d)>=4&&rel(d)<-16],
+    ['生理周期','黄体期（次の生理の11〜1日前・推定）',okC,d=>rel(d)>=-11&&rel(d)<=-1],
+    ...(ovu.length>=3?[['生理周期','排卵検査が陽性の日の前後2日',null,d=>ovu.some(o=>Math.abs(diff(o,d))<=2)]]:[]),
+    ['気圧の変化','気圧が前日より3hPa以上下降',okP,d=>dr(d)<=-3],
+    ['気圧の変化','気圧が前日より6hPa以上下降',okP,d=>dr(d)<=-6],
+    ['気圧の変化','気圧が前日より3hPa以上上昇',okP,d=>dr(d)>=3],
+    ['気圧の変化','気圧の変動が大きい（前日比±4hPa以上）',okP,d=>Math.abs(dr(d))>=4],
+    ['気圧の変化','低気圧（1005hPa未満）',d=>isn(P(d)),d=>P(d)<1005],
+    ...lagF('気圧の変化','に気圧が3hPa以上下降',dropAt,'下降'),
+    ['気温','寒暖差が大きい（最高−最低が10℃以上）',okR,d=>W(d).tx-W(d).tn>=10],
+    ['気温','平均気温が前日より3℃以上低下',okTp,d=>W(d).tm-Wp(d).tm<=-3],
+    ['気温','平均気温が前日より3℃以上上昇',okTp,d=>W(d).tm-Wp(d).tm>=3],
+    ['気温',`気温が低い日（平均${tLo===null?'':tLo.toFixed(0)}℃以下・下位2割）`,okT,d=>W(d).tm<=tLo],
+    ['気温',`気温が高い日（平均${tHi===null?'':tHi.toFixed(0)}℃以上・上位2割）`,okT,d=>W(d).tm>=tHi],
+    ...lagF('気温','に気温が3℃以上低下',tdAt,'低下'),
+    ['湿度・雨・日照','湿度が高い（日平均80%以上）',okH,d=>W(d).rh>=80],
+    ['湿度・雨・日照','雨の日（降水量1mm以上）',okPr,d=>W(d).pr>=1],
+    ['湿度・雨・日照','大雨の日（降水量10mm以上）',okPr,d=>W(d).pr>=10],
+    ['湿度・雨・日照','日照が少ない（日照2時間未満＝曇りや雨の日）',okS,d=>W(d).sun<2],
+    ...lagF('湿度・雨・日照','が雨',rainAt,'雨')];
+  const R=F.map(([cat,n,need,f])=>{let a=0,b=0,c=0,e=0;const ex=all.map(d=>{if(need&&!need(d))return -1;const x=f(d)?1:0,h=hs.has(d);if(x){h?a++:b++}else{h?c++:e++}return x});
+    const n1=a+b,n0=c+e,ok=n1>=10&&n0>=10,r1=n1?a/n1:0,r0=n0?c/n0:0;
+    return{cat,n,a,n1,n0,r1,r0,ex,ratio:r0?r1/r0:0,p:ok?fisherP(a,b,c,e):1,ok}});
+  const K=Math.max(1,R.filter(x=>x.ok).length);
+  R.forEach(x=>{x.lv=0;x.lab='関連は見られない';if(!x.ok){x.lab='データ不足';return}
+    if(x.p*K<0.05&&x.ratio>=1.5){x.lv=3;x.lab='強い関連'}else if(x.p<0.01&&x.ratio>=1.3){x.lv=2;x.lab='関連あり'}else if(x.p<0.1&&x.ratio>=1.3){x.lv=1;x.lab='傾向（確実ではない）'}
+    else if(x.p<0.01&&x.ratio<=0.7){x.protect=true;x.lab='頭痛が少ない'}});
+  const cats=['生理周期','気圧の変化','気温','湿度・雨・日照'].map(n=>{const xs=R.filter(x=>x.cat===n&&x.ok);return{n,has:xs.length>0,lv:Math.max(0,...xs.map(x=>x.lv))}});
+  const have=cats.filter(c=>c.has),strong=have.filter(c=>c.lv>=2),weak=have.filter(c=>c.lv===1),none=have.filter(c=>c.lv===0),miss=cats.filter(c=>!c.has),nm=a=>a.map(c=>c.n).join('・');let c;
+  if(!have.length)c='判定できる項目がありません。';
+  else if(strong.length)c=nm(strong)+'との関連が見られます。'+(none.length?nm(none)+'との明確な関連は見られません。':'')+(weak.length?nm(weak)+'には弱い傾向があります（確実ではありません）。':'');
+  else if(weak.length)c='明確な関連はまだ見えません。'+nm(weak)+'に弱い傾向があります（確実ではありません）。';
+  else c='今の記録では、'+nm(have)+'のどれとも明確な関連は見られません。';
+  const prot=R.filter(x=>x.protect);if(prot.length)c+=prot.slice(0,2).map(x=>x.n.replace(/（.*/,'')).join('・')+'には、頭痛が少なめです。';
+  const ovR=R.find(x=>x.n.startsWith('排卵期')),cyL=[];for(let i=1;i<st.length;i++){const k=diff(st[i-1],st[i]);if(k>=15&&k<=60)cyL.push(k)}
+  const cyM=cyL.length?cyL.reduce((a,b)=>a+b)/cyL.length:0,cyS=cyL.length?Math.sqrt(cyL.reduce((a,b)=>a+(b-cyM)*(b-cyM),0)/cyL.length):0;
+  const ovT=ovR&&ovR.ok?`<p class='sub' style='margin:6px 0 0'>排卵期（推定）の頭痛率は ${Math.round(ovR.r1*100)}%で、それ以外（${Math.round(ovR.r0*100)}%）と比べて「${ovR.lab}」でした。排卵日は、次の生理の14日前と仮定した推定です${cyS>4?`。周期のばらつきが大きい（平均${Math.round(cyM)}日・±${Math.round(cyS)}日）ため、ずれる可能性があります`:''}。</p>`:'';
+  const sp=[];all.forEach(d=>{const l=sp[sp.length-1];if(l&&diff(l.e,d)<=1)l.e=d;else sp.push({s:d,e:d})});
+  const spT=sp.map(x=>x.s.slice(0,7).replace('-','/')+'〜'+x.e.slice(0,7).replace('-','/')).join('、'),hn=H.reduce((a,b)=>a+b,0);
+  // 追加の確認：偶然でないか（頭痛の連続を考慮した回転検定）／同じ月・同じ曜日の日との比較（症例交差）／年ごとの再現性
+  const permP=(ex,sgn)=>{const idx=[];ex.forEach((v,i)=>{if(v>=0)idx.push(i)});
+    const stat=hh=>{let a=0,na=0,b=0,nb=0;for(const i of idx){if(ex[i]===1){na++;a+=hh[i]}else{nb++;b+=hh[i]}}return na&&nb?a/na-b/nb:0};
+    const obs=sgn*stat(H);let cnt=0;const N=600,hh=new Array(all.length);
+    for(let t=0;t<N;t++){for(const [s0,e0] of segs){const len=e0-s0,k=Math.floor(Math.random()*len);for(let i=0;i<len;i++)hh[s0+i]=H[s0+(i+k)%len]}if(sgn*stat(hh)>=obs)cnt++}
+    return (cnt+1)/(N+1)};
+  const ccOR=ex=>{let num=0,den=0,n=0;for(const [s0,e0] of segs)for(let i=s0;i<e0;i++){if(!(H[i]===1&&(i===s0||H[i-1]!==1)&&ex[i]>=0))continue;
+      const d=all[i],cs=[];for(let k=-5;k<=5;k++){if(!k)continue;const j=idxOf.get(add(d,7*k));if(j===undefined||H[j]===1||ex[j]<0)continue;if(all[j].slice(0,7)!==d.slice(0,7))continue;cs.push(j)}
+      if(!cs.length)continue;const a=ex[i],b=1-a,cc=cs.reduce((s,j)=>s+ex[j],0),dd=cs.length-cc,m=1+cs.length;num+=a*dd/m;den+=b*cc/m;n++}
+    return{or:den?num/den:NaN,n}};
+  const yearly=ex=>{const ys=[...new Set(all.map(d=>d.slice(0,4)))],o=[];
+    ys.forEach(y=>{let a=0,n1=0,c=0,n0=0;all.forEach((d,i)=>{if(d.slice(0,4)!==y||ex[i]<0)return;if(ex[i]===1){n1++;a+=H[i]}else{n0++;c+=H[i]}});
+      if(n1>=5&&n0>=10&&c>0)o.push(y+'年 '+((a/n1)/(c/n0)).toFixed(1)+'倍')});return o.join('／')};
+  const fp=p=>p<0.001?'<0.001':p.toFixed(3),cls=lv=>lv>=3?2:lv>=1?1:0;
+  const row=(x,deep)=>{let extra='';
+    if(deep){const pp=permP(x.ex,x.protect?-1:1),cc=ccOR(x.ex),yr=yearly(x.ex);
+      extra=(yr?`<div class='sub'>年ごとの倍率：${yr}</div>`:'')+`<div class='sub'>偶然かどうか（頭痛の連続を考慮した検定）：p=${fp(pp)}${cc.n>=20&&isFinite(cc.or)?`／同じ月・同じ曜日の日と比較したオッズ比：${cc.or.toFixed(1)}（${cc.n}回）`:''}</div>`}
+    return `<div style='padding:8px 0;border-top:1px solid var(--bd)'><div class='row2' style='align-items:center'><span>${esc(x.n)}</span><span class='lv lv${cls(x.lv)}'>${x.lab}</span></div><div class='sub'>該当した日の頭痛率 ${Math.round(x.r1*100)}%（${x.a}/${x.n1}日）／それ以外 ${Math.round(x.r0*100)}%／${x.ratio.toFixed(1)}倍／p=${fp(x.p)}</div>${extra}</div>`};
+  const main=R.filter(x=>x.ok&&(x.lv>=1||x.protect)).sort((a,b)=>a.p-b.p),rest=R.filter(x=>!(x.ok&&(x.lv>=1||x.protect)));
+  const four=ph.filter(d=>D[d].pain===4).length/ph.length>0.6;
+  el.innerHTML=`<div class='card'><b>総合判定</b><p style='font-size:17px;font-weight:700;margin:8px 0'>${c}</p>${ovT}`+
+    main.map((x,i)=>row(x,i<8)).join('')+
+    `<details style='margin-top:6px'><summary class='sub'>関連が見られなかった条件・データ不足の条件（${rest.length}件）</summary>${rest.map(x=>row(x,false)).join('')}</details>`+
+    `<p class='sub'>対象：${spT}（${all.length}日・頭痛${hn}日）。「分析の対象期間」に設定した期間だけを使っています。</p>`+
+    (miss.length?`<p class='sub'>${nm(miss)}は、データが足りないため判定していません。</p>`:'')+
+    `<p class='sub'>${R.filter(x=>x.ok).length}個の条件を同時に調べているため、偶然「関連あり」が出ることがあります。「強い関連」は、その点を補正した基準です。気温の高低には季節の影響が含まれます。</p>`+
+    `<p class='sub'>原因かどうかは、記録だけでは証明できません。ここでは、関連の強さ、年ごとの再現性、偶然でないか、同じ月・同じ曜日の日との比較、前後関係を確認しています。診断や治療の代わりにはなりません。気になる症状は医師に相談してください。</p>`+
+    (four?`<p class='sub'>頭痛の強さは「あり」が中心のため、強さ別の分析はしていません。</p>`:'')+`</div>`}
+function spEnd(){return (META.imp&&META.imp<today)?META.imp:today}
+function spans(){
+  if(META.spans&&META.spans.length)return META.spans.filter(x=>x.s).map(x=>({s:x.s,e:x.e||spEnd()}));
+  const ph=Object.keys(D).filter(d=>D[d].pain>0).sort(),o=[];
+  ph.forEach(d=>{const l=o[o.length-1];if(l&&diff(l.e,d)<=120)l.e=d;else o.push({s:d,e:d})});
+  if(o.length&&diff(o[o.length-1].e,spEnd())<=60)o[o.length-1].e=spEnd();return o}
+function getSp(){return (META.spans&&META.spans.length)?META.spans.map(x=>({...x})):spans().map(x=>({s:x.s,e:x.e===spEnd()?'':x.e}))}
+function setSp(a){META.spans=a;saveMeta();renderAna()}
+function renderSpans(){const el=$('#spout'),auto=!(META.spans&&META.spans.length),rows=getSp();
+  el.innerHTML=`<div class='card'><b>分析の対象期間</b><p class='sub'>記録をつけていた期間を指定します。この期間内で記録のない日は「頭痛なし」として数えます。${auto?'いまは自動判定です（頭痛の記録が120日以上空いたところで区切っています）。':''}</p>`+
+    rows.map((x,i)=>`<div class='row' style='margin:6px 0;align-items:center'><input type='date' value='${x.s}' data-i='${i}' data-k='s'><input type='date' value='${x.e}' data-i='${i}' data-k='e'><button class='btn s' data-del='${i}' style='margin:0;padding:8px 12px;flex:0 0 auto;width:auto'>削除</button></div>`).join('')+
+    `<button class='btn s' id='spadd'>＋期間を追加</button><p class='sub'>終了日を空欄にすると、最後のヘルスケア取り込み日までになります。</p></div>`;
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const a=getSp(),n=+i.dataset.i;a[n][i.dataset.k]=i.value;setSp(a.filter(x=>x.s))});
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>setSp(getSp().filter((x,i)=>i!==+b.dataset.del)));
+  $('#spadd').onclick=()=>{const a=getSp();a.push({s:today,e:''});setSp(a)}}
+function recDays(){const ks=Object.keys(D).sort();if(!ks.length||!A0)return ks;
+  const t=new Set();spans().forEach(x=>{for(let d=x.s;d<=x.e;d=add(d,1))t.add(d)});return [...t].sort()}
+async function* xmlChunks(f,prog){
+  if(!/\.zip$/i.test(f.name)){const dec=new TextDecoder();let pos=0;
+    while(pos<f.size){const end=Math.min(pos+8e6,f.size);yield dec.decode(await f.slice(pos,end).arrayBuffer(),{stream:end<f.size});pos=end;prog(pos/f.size)}return}
+  const rd=async(a,b)=>new DataView(await f.slice(a,b).arrayBuffer());
+  const tl=Math.min(f.size,66000),tail=await rd(f.size-tl,f.size);let e=-1;
+  for(let i=tl-22;i>=0;i--){if(tail.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('ZIPの終わりが見つかりません。ファイルが壊れているか、ZIPではない可能性があります');
+  const big='巨大なZIP（ZIP64形式）は読めません。解凍して export.xml を選んでください',cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  if(cdOff===0xFFFFFFFF||cdSize===0xFFFFFFFF)throw new Error(big);
+  const cd=await rd(cdOff,cdOff+cdSize),u8=new Uint8Array(cd.buffer);let p=0,ent=null;
+  while(p+46<=cd.byteLength&&cd.getUint32(p,true)===0x02014b50){
+    const method=cd.getUint16(p+10,true),csz=cd.getUint32(p+20,true),nl=cd.getUint16(p+28,true),el=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true),lo=cd.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    if(/(^|\/)export\.xml$/.test(name)){ent={method,csz,lo};break}
+    p+=46+nl+el+cl}
+  if(!ent)throw new Error('ZIPの中に export.xml が見つかりませんでした');
+  if(ent.csz===0xFFFFFFFF||ent.lo===0xFFFFFFFF)throw new Error(big);
+  const lh=await rd(ent.lo,ent.lo+30),st0=ent.lo+30+lh.getUint16(26,true)+lh.getUint16(28,true),en0=st0+ent.csz,dec=new TextDecoder();
+  if(ent.method===0){for(let pos=st0;pos<en0;){const e2=Math.min(pos+8e6,en0);yield dec.decode(await f.slice(pos,e2).arrayBuffer(),{stream:e2<en0});pos=e2;prog((pos-st0)/ent.csz)}return}
+  if(ent.method!==8)throw new Error('未対応の圧縮形式です');
+  const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
+  (async()=>{try{for(let pos=st0;pos<en0;){const e2=Math.min(pos+4e6,en0);await w.write(new Uint8Array(await f.slice(pos,e2).arrayBuffer()));pos=e2;prog((pos-st0)/ent.csz)}await w.close()}catch(err){try{await w.abort(err)}catch(_){}}})();
+  const r=ds.readable.getReader();
+  for(;;){const{value,done}=await r.read();if(done)break;yield dec.decode(value,{stream:true})}
+  yield dec.decode()}
+
+const OVC={n:0,cm:0,bbt:new Set()},OVP={},BTI={};let BT={};try{BT=JSON.parse(localStorage.getItem('headache-bt-v1')||'{}')}catch(e){}
+let WX={};try{WX=JSON.parse(localStorage.getItem('headache-wx-v1')||'{}')}catch(e){}
+function saveWX(){try{localStorage.setItem('headache-wx-v1',JSON.stringify(WX))}catch(e){}syncSoon()}
+function addWX(txt){try{
+  let j;const tt=String(txt||'').trim();
+  try{j=JSON.parse(tt)}catch(e){j=JSON.parse(tt.charAt(0)==='{'?tt:(tt.charAt(0)==='"'?'{'+tt:'{"'+tt))}
+  const d=j.daily,t=d.time,num=x=>(x==null||isNaN(x))?undefined:Number(x);let n=0;const has={};
+  t.forEach((day,i)=>{const g=k=>d[k]&&d[k][i],o={},tx=num(g('temperature_2m_max')),tn=num(g('temperature_2m_min')),tm=num(g('temperature_2m_mean')),pr=num(g('precipitation_sum')),sn=num(g('sunshine_duration')),rh=num(g('relative_humidity_2m_mean'));
+    if(tx!==undefined)o.tx=tx;if(tn!==undefined)o.tn=tn;if(tm!==undefined)o.tm=tm;else if(tx!==undefined&&tn!==undefined)o.tm=+((tx+tn)/2).toFixed(1);
+    if(pr!==undefined)o.pr=pr;if(sn!==undefined)o.sun=+(sn/3600).toFixed(1);if(rh!==undefined)o.rh=rh;
+    if(Object.keys(o).length){WX[day]=Object.assign({},WX[day]||{},o);n++;for(const k in o)has[k]=1}});
+  if(!n)throw 0;
+  saveWX();META.wx=today;saveMeta();$('#hpt').value='';
+  $('#hps').textContent=n+'日分の天気を追加しました（'+['気温','降水','日照','湿度'].filter((x,i)=>has[['tm','pr','sun','rh'][i]]).join('・')+'）。合計'+Object.keys(WX).length+'日';
+  renderRec()
+}catch(e){const q=String(txt||'');$('#hps').textContent='天気データを読み取れませんでした（受け取った文字数 '+q.length+'／先頭：'+q.slice(0,30).replace(/\s+/g,' ')+'）'+((e&&e.message)?'／'+e.message:'')}}
+const WXD='temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,sunshine_duration',minD=(a,b)=>a<b?a:b;
+function wxUrl(s,e){const base='latitude=33.32&amp;longitude=130.51&amp;timezone=Asia%2FTokyo';
+  return diff(s,today)<=90?`https://api.open-meteo.com/v1/forecast?${base}&amp;daily=${WXD},relative_humidity_2m_mean&amp;past_days=${Math.min(92,Math.max(1,diff(s,today)))}&amp;forecast_days=1`
+    :`https://archive-api.open-meteo.com/v1/archive?${base}&amp;daily=${WXD}&amp;start_date=${s}&amp;end_date=${e}`}
+function wxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!WX[d]||!isn(WX[d].tx)){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function wxRanges(){const cut=add(today,-91),out=[];
+  wxMissing().forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}
+    if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
+function wLevel(){const ks=Object.keys(WX).filter(d=>isn(WX[d].tx)).sort(),m=wxMissing().reduce((a,r)=>a+diff(r.s,r.e)+1,0);
+  const info=ks.length?`${ks.length}日分（${fmtD(ks[0])}〜${fmtD(ks[ks.length-1])}）${META.wx?'／最終追加 '+fmtD(META.wx):''}`:'まだ追加していません';
+  return{l:m?1:0,txt:info,why:m?`分析の対象期間のうち、天気データのない日が${m}日あります`:'',msg:''}}
+function renderWx(){const el=$('#wxl');if(!el)return;const rs=wxRanges();
+  el.innerHTML=rs.length?rs.slice(0,8).map(r=>`<a class='lk' href='${wxUrl(r.s,r.e)}' target='_blank' rel='noopener'>▶ ${r.s}〜${r.e}（${diff(r.s,r.e)+1}日）</a>`).join('<br>')+(rs.length>8?`<p class='sub'>ほかに${rs.length-8}件の期間があります。上の分を追加すると、続きが表示されます。</p>`:''):`<p class='sub'>${Object.keys(WX).length?'分析の対象期間の天気データは、そろっています。':'まだ天気データがありません（分析の対象期間が設定されると、取得リンクが出ます）。'}</p>`}
+$('#wxp').onclick=()=>$('#hpp').click();
+(()=>{try{const l=JSON.parse(localStorage.getItem('headache-impLog')||'null');
+  if(l&&!l.done)$('#hst').textContent='前回の取り込み（'+l.n+'／'+Math.round(l.sz/1e6)+'MB）は'+Math.round(l.p*100)+'%の時点で止まっていました。画面が再読み込みされた可能性があります。'}catch(e){}})();
+// ===== 予測モデル（分析で関連の見えた要因から、日ごとの頭痛リスクを出す） =====
+const sigm=z=>1/(1+Math.exp(-z));
+function solveLin(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;[M[i],M[p]]=[M[p],M[i]];
+    const d=M[i][i]||1e-9;for(let j=i;j<=n;j++)M[i][j]/=d;
+    for(let r=0;r<n;r++){if(r===i)continue;const f=M[r][i];for(let j=i;j<=n;j++)M[r][j]-=f*M[i][j]}}
+  return M.map(r=>r[n])}
+function fitLogit(X,y,lam){const n=X.length,m=X[0].length+1,w=new Array(m).fill(0);
+  for(let it=0;it<30;it++){const g=new Array(m).fill(0),H=Array.from({length:m},()=>new Array(m).fill(0));
+    for(let i=0;i<n;i++){const xi=[1,...X[i]];let z=0;for(let j=0;j<m;j++)z+=w[j]*xi[j];
+      const p=sigm(z),r=p-y[i],s=p*(1-p);for(let j=0;j<m;j++){g[j]+=r*xi[j];for(let k=0;k<m;k++)H[j][k]+=s*xi[j]*xi[k]}}
+    for(let j=1;j<m;j++){g[j]+=lam*w[j];H[j][j]+=lam}
+    const dl=solveLin(H,g);let mx=0;for(let j=0;j<m;j++){w[j]-=dl[j];mx=Math.max(mx,Math.abs(dl[j]))}if(mx<1e-6)break}
+  return w}
+function aucOf(p,y){const idx=p.map((v,i)=>i).sort((a,b)=>p[a]-p[b]),rk=new Array(p.length);let i=0;
+  while(i<idx.length){let j=i;while(j+1<idx.length&&p[idx[j+1]]===p[idx[i]])j++;const r=(i+j)/2+1;for(let k=i;k<=j;k++)rk[idx[k]]=r;i=j+1}
+  let n1=0,s=0;y.forEach((v,k)=>{if(v){n1++;s+=rk[k]}});const n0=y.length-n1;return n1&&n0?(s-n1*(n1+1)/2)/(n1*n0):0.5}
+const dropAtG=x=>{const a=pm(x),b=pm(add(x,-1));return isn(a)&&isn(b)?a-b<=-3:null},
+  rainAtG=x=>WX[x]&&isn(WX[x].pr)?WX[x].pr>=1:null,
+  tdAtG=x=>{const a=WX[x],b=WX[add(x,-1)];return a&&b&&isn(a.tm)&&isn(b.tm)?a.tm-b.tm<=-3:null},
+  rgAtG=x=>WX[x]&&isn(WX[x].tx)&&isn(WX[x].tn)?WX[x].tx-WX[x].tn>=10:null;
+const FEATS=[
+  {k:'mp',n:'月経期（生理の開始〜3日目）',cyc:1,f:c=>c.since<=3?1:0},
+  {k:'pm',n:'月経前（次の生理の2日前〜前日）',cyc:1,f:c=>c.rel>=-2&&c.rel<=-1?1:0},
+  {k:'fo',n:'卵胞期（生理のあと〜排卵前）',cyc:1,f:c=>c.since>=4&&c.rel<-16?1:0},
+  {k:'pd',n:'気圧が下がった（直近3日以内に前日比−3hPa以上）',f:(c,d)=>[0,-1,-2].some(k=>dropAtG(add(d,k))===true)?1:0},
+  {k:'rn',n:'雨（降水量1mm以上）',wx:1,f:(c,d)=>rainAtG(d)===true?1:0},
+  {k:'tc',n:'気温が前日より3℃以上低下',wx:1,f:(c,d)=>tdAtG(d)===true?1:0},
+  {k:'tr',n:'寒暖差が大きい（10℃以上）',wx:1,f:(c,d)=>rgAtG(d)===true?1:0},
+  {k:'ds',n:'日照が少ない（2時間未満＝曇りや雨）',wx:1,f:(c,d)=>WX[d]&&isn(WX[d].sun)&&WX[d].sun<2?1:0},
+  {k:'r2',n:'2日前が雨',wx:1,f:(c,d)=>rainAtG(add(d,-2))===true?1:0}];
+let MODEL=null,MKEY='';
+function buildModel(){
+  const key=[Object.keys(D).length,Object.keys(HP).length,Object.keys(WX).length,JSON.stringify(META.spans||''),META.imp].join('|');
+  if(MODEL&&MKEY===key)return MODEL;
+  const st=periodStarts(),seen=new Set(),all=[];spans().forEach(x=>{for(let d=x.s;d<=x.e;d=add(d,1))if(!seen.has(d)){seen.add(d);all.push(d)}});all.sort();
+  const hs=new Set(Object.keys(D).filter(d=>D[d].pain>0)),ctx=new Map();
+  all.forEach(d=>{let p=null,n=null;for(const x of st){if(x<=d)p=x;else{n=x;break}}if(p&&n){const cl=diff(p,n);if(cl>=21&&cl<=45)ctx.set(d,{since:diff(p,d),rel:diff(n,d)})}});
+  const days=all.filter(d=>ctx.has(d)&&[0,-1,-2].every(k=>dropAtG(add(d,k))!==null));
+  const hn=days.filter(d=>hs.has(d)).length;
+  if(days.length<150||hn<25){MKEY=key;return MODEL={ok:false,why:`予測モデルを作るには、気圧データと重なる記録が足りません（${days.length}日・頭痛${hn}日。目安：150日以上・頭痛25日以上）。`}}
+  const wxCov=days.filter(d=>rainAtG(d)!==null&&tdAtG(d)!==null&&rgAtG(d)!==null&&WX[d]&&isn(WX[d].sun)&&rainAtG(add(d,-2))!==null).length/days.length;
+  const feats0=FEATS.filter(f=>!f.wx||wxCov>=0.7),rows0=days.map(d=>feats0.map(f=>f.f(ctx.get(d),d))),y=days.map(d=>hs.has(d)?1:0),lam=2;
+  const selMask=idx=>feats0.map((f,j)=>{if(f.cyc)return true;let a=0,b=0,c=0,e=0;idx.forEach(i=>{const x=rows0[i][j];if(x){y[i]?a++:b++}else{y[i]?c++:e++}});
+    const n1=a+b;if(n1<10||c+e<10)return false;const p=fisherP(a,b,c,e),r=(a/n1)/((c/(c+e))||1e-9);return(p<0.15&&r>1)||(p<0.05&&r<1)});
+  const fit=idx=>{const cols=selMask(idx).map((v,j)=>v?j:-1).filter(j=>j>=0);return{cols,w:fitLogit(idx.map(i=>cols.map(j=>rows0[i][j])),idx.map(i=>y[i]),lam)}};
+  const predRow=(md,i)=>{let z=md.w[0];md.cols.forEach((j,k)=>{z+=md.w[k+1]*rows0[i][j]});return sigm(z)};
+  const fin=fit(days.map((_,i)=>i)),feats=fin.cols.map(j=>feats0[j]),w=fin.w,dropped=feats0.filter((f,j)=>!fin.cols.includes(j)).map(f=>f.n);
+  const fold=d=>(Number(d.slice(0,4))*12+Number(d.slice(5,7)))%5,oof=new Array(days.length);
+  for(let f=0;f<5;f++){const tr=[],te=[];days.forEach((d,i)=>{(fold(d)===f?te:tr).push(i)});const md=fit(tr);te.forEach(i=>{oof[i]=predRow(md,i)})}
+  const sorted=[...oof].sort((a,b)=>a-b),qv=p=>sorted[Math.floor(p*(sorted.length-1))],th=[qv(.4),qv(.8)],band=p=>p<th[0]?0:p<th[1]?1:2;
+  const br=[0,1,2].map(b=>{let a=0,n=0;oof.forEach((p,i)=>{if(band(p)===b){n++;a+=y[i]}});return{n,r:n?a/n:0}});
+  const cyL=[];for(let i=1;i<st.length;i++){const k=diff(st[i-1],st[i]);if(k>=21&&k<=45)cyL.push(k)}
+  const rc=cyL.slice(-6),mean=rc.length?Math.round(rc.reduce((a,b)=>a+b)/rc.length):33,all6=cyL.length?cyL.reduce((a,b)=>a+b)/cyL.length:mean,
+    sd=Math.max(3,cyL.length>2?Math.sqrt(cyL.reduce((a,b)=>a+(b-all6)*(b-all6),0)/cyL.length):5);
+  MKEY=key;return MODEL={ok:true,feats,w,dropped,auc:aucOf(oof,y),th,band,br,base:y.reduce((a,b)=>a+b,0)/y.length,n:days.length,hn,st,mean,sd,wxCov}}
+function cycleCtxs(d,m){const last=m.st[m.st.length-1];if(!last||diff(last,today)>70)return null;
+  const out=[];let tw=0;
+  for(let k=-12;k<=12;k++){let ns=add(last,m.mean+k);if(ns<add(today,-1))continue;const w=Math.exp(-k*k/(2*m.sd*m.sd));
+    let p=last,n=ns;while(n<=d){p=n;n=add(n,m.mean)}out.push({w,c:{since:diff(p,d),rel:diff(n,d)}});tw+=w}
+  if(!out.length)return null;out.forEach(o=>o.w/=tw);return out}
+function predictDay(d,m){const cc=cycleCtxs(d,m),items=cc||[{w:1,c:{since:99,rel:-99}}];let p=0;const ct=new Array(m.feats.length).fill(0);
+  items.forEach(it=>{const x=m.feats.map(f=>f.cyc&&!cc?0:f.f(it.c,d));let z=m.w[0];x.forEach((v,j)=>z+=m.w[j+1]*v);p+=it.w*sigm(z);x.forEach((v,j)=>ct[j]+=it.w*m.w[j+1]*v)});
+  return{p,ct,cyc:!!cc,pr:[0,-1,-2].every(k=>dropAtG(add(d,k))!==null)}}
+const BN=['低め','ふつう','高め'],BC=['lv0','lv0','lv2'];
+function dayRow(d,r,m){const b=m.band(r.p),pos=r.ct.map((v,j)=>({v,n:m.feats[j].n})).filter(x=>x.v>0.15).sort((a,c)=>c.v-a.v).slice(0,3),neg=r.ct.map((v,j)=>({v,n:m.feats[j].n})).filter(x=>x.v<-0.15).sort((a,c)=>a.v-c.v).slice(0,2);
+  const notes=[];if(!r.cyc)notes.push('生理の記録が古いため、周期は使っていません');if(!r.pr)notes.push('気圧の予報がない日です');
+  return `<div class='item' style='display:block'><div class='row2' style='align-items:center'><span class='dt'>${fd(d)}${d>today?" <span class='fcb'>予測</span>":''}</span><span><b>${Math.round(r.p*100)}%</b> <span class='lv ${BC[b]}'>${BN[b]}</span></span></div>`+
+    `<div class='sub'>${pos.length?'上げる要因：'+pos.map(x=>esc(x.n)).join('、'):'目立つ要因はありません'}${neg.length?'／下げる要因：'+neg.map(x=>esc(x.n)).join('、'):''}</div>${notes.length?`<div class='sub'>${notes.join('／')}</div>`:''}</div>`}
+function renderForecastModel(){const el=$('#fcm');if(!el)return;const m=buildModel();
+  if(!m.ok){el.innerHTML=`<div class='card'><b>今後の頭痛リスク</b><p class='sub'>${m.why}</p></div>`;return}
+  let o=`<div class='card'><b>今後7日間の頭痛リスク</b><p class='sub' style='margin:4px 0 8px'>分析で関連が見られた要因（生理周期・気圧${m.wxCov>=0.7?'・天気':''}）から、日ごとの確率を出しています。</p>`;
+  for(let i=0;i<7;i++){const d=add(today,i);o+=dayRow(d,predictDay(d,m),m)}
+  const a=m.auc,q=a>=0.7?'そこそこ当たる':a>=0.65?'弱いが、当てずっぽうよりは当たる':a>=0.55?'かなり弱く、目安程度':'ほとんど当てにならない';
+  o+=`<p class='sub' style='margin-top:8px'>この予測の信頼度：過去の記録で検証すると、「高め」の日の実際の頭痛率は ${Math.round(m.br[2].r*100)}%、「ふつう」${Math.round(m.br[1].r*100)}%、「低め」${Math.round(m.br[0].r*100)}%でした（全体 ${Math.round(m.base*100)}%）。当たり具合（AUC）は ${a.toFixed(2)}で、${q}水準です（0.5＝当てずっぽう、1.0＝完全に当たる）。</p>`;
+  const lastS=m.st[m.st.length-1];
+  o+=`<p class='sub'>次の生理は、最後の開始日（${lastS?fmtD(lastS):'不明'}）から平均${m.mean}日後の ${lastS?fmtD(add(lastS,m.mean)):''} 頃と見込んでいますが、周期のばらつき（±${Math.round(m.sd)}日）があるため、幅を持たせて計算しています。実際に生理が始まったら、ヘルスケアを取り込み直すと精度が上がります。</p>`;
+  o+=`<details><summary class='sub'>予測に使っている要因と影響の大きさ</summary>${m.feats.map((f,j)=>`<div class='row2' style='padding:4px 0'><span class='sub'>${esc(f.n)}</span><span class='sub'>頭痛の起きやすさ ×${Math.exp(m.w[j+1]).toFixed(1)}</span></div>`).join('')}</details>`;
+  o+=m.dropped.length?`<p class='sub'>検討したが、関連が見られず使っていない要因：${m.dropped.map(esc).join('、')}</p>`:'';
+  const needW=m.feats.some(f=>f.wx)&&!(WX[add(today,1)]&&WX[add(today,2)]),ks=Object.keys(HP).sort(),needP=!ks.length||ks[ks.length-1].slice(0,10)<add(today,3);
+  if(needW||needP)o+=`<p class='sub' style='margin:8px 0 0'>予報のデータが足りません。「予報を更新」を押すと、最新の予報を取得して予測に反映します。</p><button class='btn s' id='fcp'>予報を更新</button>`;
+  el.innerHTML=o+`<p class='sub'>確率は目安です。診断や治療の代わりにはなりません。</p></div>`;
+  const fb=$('#fcp');if(fb)fb.onclick=async()=>{fb.textContent='更新中…';await autoUpdate();renderForecastModel()}}
+const _rr2=renderRec;renderRec=function(){_rr2();if(!$('#pre').classList.contains('hide'))renderForecastModel()};
+$('#go').onclick=()=>{const m=buildModel(),d=$('#pd').value;if(!m.ok||!d){$('#preout').innerHTML=`<div class='card'><p class='sub'>${m.ok?'日付を選んでください。':m.why}</p></div>`;return}
+  OV={};const p=parseFloat($('#pp').value),q=parseFloat($('#pq').value);if(isn(p))OV[d]=p;if(isn(q))OV[add(d,-1)]=q;
+  const r=predictDay(d,m);$('#preout').innerHTML=`<div class='card'><b>${esc(d)} の頭痛リスク</b>${dayRow(d,r,m)}${isn(p)||isn(q)?`<p class='sub'>手動で指定した気圧を使っています。</p>`:''}</div>`;OV={}};
+// ===== 公開用（GitHub Pages）：自動取得・バックアップ =====
+const OM='https://api.open-meteo.com/v1/forecast',AR='https://archive-api.open-meteo.com/v1/archive';
+const qBase=(la,lo)=>`latitude=${la}&longitude=${lo}&timezone=auto`;
+async function getText(u){const r=await fetch(u);if(!r.ok)throw new Error('通信エラー（'+r.status+'）');return r.text()}
+function pxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!PR[d]){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function splitR(rs){const cut=add(today,-91),out=[];rs.forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
+let UPD=false;
+async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st.textContent=t},ck=()=>{if(/読み取れませんでした/.test($('#hps').textContent))throw new Error('取得したデータを読み取れませんでした')};
+  try{const la=+$('#lat').value||33.32,lo=+$('#lon').value||130.51;LOC={lat:la,lon:lo};try{localStorage.setItem('headache-loc',JSON.stringify(LOC))}catch(e){}
+    const base=qBase(la,lo),pb=(r,x)=>diff(r.s,today)<=90?`${OM}?${base}&${x}&past_days=${Math.min(92,Math.max(1,diff(r.s,today)))}&forecast_days=7`:null;
+    for(const r of splitR(pxMissing())){say('気圧を取得中… '+r.s+'〜'+r.e);$('#hps').textContent='';
+      addHP(await getText(pb(r,'hourly=surface_pressure')||`${AR}?${base}&hourly=surface_pressure&start_date=${r.s}&end_date=${r.e}`));ck()}
+    for(const r of splitR(wxMissing())){say('天気を取得中… '+r.s+'〜'+r.e);$('#hps').textContent='';
+      addWX(await getText(pb(r,'daily='+WXD+',relative_humidity_2m_mean')||`${AR}?${base}&daily=${WXD}&start_date=${r.s}&end_date=${r.e}`));ck()}
+    say('最新の予報を取得中…');$('#hps').textContent='';
+    addHP(await getText(`${OM}?${base}&hourly=surface_pressure&past_days=3&forecast_days=7`));ck();
+    addWX(await getText(`${OM}?${base}&daily=${WXD},relative_humidity_2m_mean&past_days=3&forecast_days=7`));ck();
+    META.upd=today;META.updT=Date.now();saveMeta();
+    say('更新しました（'+new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'）')
+  }catch(e){say('更新できませんでした：'+((e&&e.message)||e)+'。通信できる場所で、もう一度お試しください。')}
+  UPD=false}
+$('#updAll').onclick=()=>autoUpdate();
+$('#ploc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(2);$('#lon').value=p.coords.longitude.toFixed(2);$('#pst').textContent='現在地に変更しました。「気圧・天気を更新」を押してください。'},()=>{$('#pst').textContent='現在地を取得できませんでした'}):0;
+$('#pcrk').onclick=()=>{$('#lat').value=33.32;$('#lon').value=130.51;$('#pst').textContent='久留米市に戻しました。'};
+(()=>{const t=Number(META.updT)||0;$('#pst').textContent=t?'最終更新：'+new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ更新していません';
+  if(navigator.onLine&&(META.upd!==today||Date.now()-t>6*3600e3))setTimeout(()=>autoUpdate(),1200)})();
+$('#tpp').onclick=async()=>{const f=$('#tf').value,t=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=$('#tpl').value.replace(/（.*/,'');
+  if(!f||!la||!lo){$('#hps').textContent='場所と日付を選んでください';return}
+  try{$('#hps').textContent='取得中…';const u=`${diff(f,today)>85?AR:OM}?latitude=${la}&longitude=${lo}&hourly=surface_pressure&start_date=${f}&end_date=${t}&timezone=auto`;addHP(await getText(u),{lock:lab})}catch(e){$('#hps').textContent='取得できませんでした：'+((e&&e.message)||e)}};
+$('#exp').onclick=async()=>{try{
+  const txt=JSON.stringify({v:2,D,EV,HP,LOCK,META,WX,BT}),name='headache-note-'+today+'.json',f=new File([txt],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'頭痛ノートのバックアップ'})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+  META.bk=today;saveMeta();$('#imps').textContent='バックアップを保存しました（'+name+'）。「ファイルに保存」を選んでください。'
+}catch(e){if(e&&e.name!=='AbortError')$('#imps').textContent='保存できませんでした：'+((e&&e.message)||e)}};
+function bLevel(){if(!META.bk)return Object.keys(D).length>50?{l:2,txt:'まだバックアップしていません',why:'端末のデータが消えても戻せるよう、保存してください',msg:'まだバックアップを保存していません。記録タブの下の「データを保存」を押してください。'}:{l:1,txt:'まだバックアップしていません',why:'',msg:''};
+  const n=diff(META.bk,today),l=n>=45?2:n>=21?1:0;return{l,txt:`最終バックアップ ${fmtD(META.bk)}（${n<=0?'今日':n+'日前'}）`,why:l?`${n}日たっています`:'',msg:l===2?`最後のバックアップから${n}日です。データを保存してください。`:''}}
+const _rs0=renderStatus;renderStatus=function(){_rs0();try{const b=bLevel(),h=$('#stat .card');if(h){h.insertAdjacentHTML('beforeend',`<div class='row2' style='padding:8px 0;border-top:1px solid var(--bd);align-items:center'><div><b>バックアップ</b><div class='sub'>${esc(b.txt)}</div>${b.why?`<div class='sub' style='font-weight:600'>${esc(b.why)}</div>`:''}</div><span class='lv lv${b.l}'>${LVT[b.l]}</span></div>`)}
+  if(b.msg&&!$('#bn').innerHTML.includes(b.msg)){let dis=null;try{dis=localStorage.getItem('headache-dis')}catch(e){}if(dis!==today)$('#bn').innerHTML+=`<div class='card' style='border-color:var(--hi);font-size:14px'>🔔 ${esc(b.msg)}</div>`}}catch(e){}};
+setSt('この端末のブラウザに保存しています。ときどきバックアップを取ってください。');
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+const _ra=renderAna;renderAna=function(){_ra();hrAna();renderVerdict();renderSpans()};
+const _ip=initPre;initPre=function(){_ip();$('#outlook').innerHTML='';hrPre();renderForecastModel()};
+purgeOrphans();saveEV();
+load();renderRec();evChips();
+</script></body></html>
