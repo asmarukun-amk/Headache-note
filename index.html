@@ -58,7 +58,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <div class="row"><div><label>緯度</label><input id="lat" type="number" step="0.01"></div><div><label>経度</label><input id="lon" type="number" step="0.01"></div></div>
 <div class="row"><button class="btn s" id="ploc">現在地を使う</button><button class="btn s" id="pcrk">久留米市に戻す</button></div>
 <button class="btn" id="updAll">気圧・天気を更新</button>
-<p class="sub" id="pst">まだ更新していません</p></div>
+<p class="sub" id="pst">まだ更新していません</p>
+<p class="sub" id="baseLbl"></p>
+<details><summary class="sub">基本の場所を変えたとき</summary><p class="sub">過去の気圧・天気を、いまの基本の場所のデータで取り直します（旅行先として登録した日は、そのままです）。</p><button class="btn s" id="refetch">基本の場所のデータを、すべて取り直す</button></details></div>
+<div class="card" id="tripcard"><b>旅行・出張など（久留米以外にいた日）</b>
+<p class="sub" style="margin:4px 0 8px">その日の気圧と天気を、そこの場所のデータに切り替えます。<b>過去の日</b>（頭痛があった日に旅行中だった場合）も、<b>これからの予定</b>も登録できます。</p>
+<label>① 場所を探す（地名）</label>
+<div class="row"><input id="tq" placeholder="例：札幌、大阪、ホノルル"><button class="btn s" id="tsb" style="margin:0;flex:0 0 90px">探す</button></div>
+<div id="tres"></div>
+<label>または、よく使う場所から選ぶ</label>
+<select id="tpl" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit"></select>
+<p class="sub" id="tsel" style="margin:6px 0 0"></p>
+<div class="row"><input type="number" id="tla" step="0.01" placeholder="緯度"><input type="number" id="tlo" step="0.01" placeholder="経度"></div>
+<label>② 期間（1日だけなら、開始日だけ）</label>
+<div class="row"><input type="date" id="tf"><input type="date" id="tt"></div>
+<p id="tlk" class="hide"></p><button id="tcl" class="hide"></button>
+<button class="btn" id="tpp">③ 取得して登録</button>
+<p class="sub" id="tmsg"></p>
+<b style="display:block;margin-top:14px">登録済みの滞在地</b><div id="tls"></div></div>
 <div class="hide">
 <div class="card">
 <label>日付</label><input type="date" id="date">
@@ -91,13 +108,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <div><a class='lk' href='https://api.open-meteo.com/v1/forecast?latitude=33.32&amp;longitude=130.51&amp;hourly=surface_pressure&amp;past_days=3&amp;forecast_days=7&amp;timezone=Asia%2FTokyo' target='_blank' rel='noopener'>予測の前に：3日（軽い）</a></div>
 <div id='mlk'></div>
 
-<details style='margin:8px 0'><summary class='sub'>旅行など、別の場所にいた日の気圧</summary>
-<label>場所</label><select id='tpl' style='width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit'></select>
-<div class='row'><input type='number' id='tla' step='0.01' placeholder='緯度'><input type='number' id='tlo' step='0.01' placeholder='経度'></div>
-<label>期間（1日だけなら開始日のみ）</label><div class='row'><input type='date' id='tf'><input type='date' id='tt'></div>
-<p id='tlk' style='margin:8px 0'></p>
-<button class='btn s' id='tpp'>旅行先の気圧を取得して追加</button>
-<p class='sub' id='tls'></p><button class='btn s' id='tcl'>旅行先の指定をすべて解除</button></details>
 <button class='btn' id='hpp'>クリップボードから貼り付けて追加</button>
 <textarea id='hpt' rows='3' placeholder='うまくいかないときはここに長押しで貼り付け'></textarea><button class='btn s' id='hpb'>気圧データを追加</button><button class='btn s' id='hpc'>気圧データを消去（地点を変えたとき）</button><p class='sub' id='hps'></p></div>
 <div class="card"><b>天気データ（気温・湿度・雨・日照）</b>
@@ -433,7 +443,7 @@ function renderLst(){
     const hd=ds.filter(d=>D[d].pain>0),rows=LSTALL?ds:hd;
     o+=`<div class='row2'><b>頭痛 ${hd.length}日</b><label style='margin:0'><input type='checkbox' id='lall' ${LSTALL?'checked':''} style='width:auto'> 症状のない日も表示</label></div><p class='sub' style='margin:6px 0'>凡例：0 なし／3 軽度／4 あり（強さ不明）／5 中等度／8 重度（手入力は1〜10）</p>`;
     o+=rows.slice(0,200).map(d=>{const r=D[d],t=(byD[d]||[]).filter(x=>x.k==='h').map(x=>x.t.slice(11)+'（'+x.v+'）').join('　');
-      return `<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(d)}</span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${t?`<div class='sub'>${esc(t)}</div>`:''}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
+      return `<div class='item' style='display:block'><div class='row2'><span><span class='dt'>${fd(d)}</span> <a href='#' class='sub tripl' data-d='${d}'>📍${esc(LOCK[d]||(META.baseName||'久留米市'))}</a></span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${t?`<div class='sub'>${esc(t)}</div>`:''}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
     if(rows.length>200)o+=`<p class='sub'>新しい順に200日分を表示（全${rows.length}日）</p>`;
   }else if(LTAB==='m'){
     const ev=EV.filter(x=>x.k==='m').sort((a,b)=>a.t<b.t?1:-1),evd=new Set(ev.map(x=>x.t.slice(0,10))),extra=ds.filter(d=>D[d].meds&&!evd.has(d));
@@ -606,7 +616,7 @@ function renderLst(){
     o+=rows.slice(0,200).map(d=>{const r=D[d],pl=presLine(d),
         ev=(byD[d]||[]).filter(x=>x.k==='h').map(x=>{const k=x.t.slice(0,13),b=chg(k,-6),a=chg(k,6);
           return esc(x.t.slice(11)+'（'+(SEV[x.v]||x.v)+'）')+(b!==null?'　'+sp('前6時間 '+sg(b),b,1.5,3):'')+(a!==null?'／'+sp('後6時間 '+sg(a),a,1.5,3):'')});
-      return `<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(d)}</span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${pl?`<div class='sub'>${pl}</div>`:''}${ev.map(t=>`<div class='sub'>${t}</div>`).join('')}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
+      return `<div class='item' style='display:block'><div class='row2'><span><span class='dt'>${fd(d)}</span> <a href='#' class='sub tripl' data-d='${d}'>📍${esc(LOCK[d]||(META.baseName||'久留米市'))}</a></span>${r.pain>0?`<span class='pill'>${r.pain}</span>`:`<span class='sub'>なし</span>`}</div>${pl?`<div class='sub'>${pl}</div>`:''}${ev.map(t=>`<div class='sub'>${t}</div>`).join('')}</div>`}).join('')||`<p class='sub'>該当する記録がありません</p>`;
     if(rows.length>200)o+=`<p class='sub'>新しい順に200日分を表示（全${rows.length}日）</p>`;
   }else{
     const asc=periods().map((p,i,a)=>({...p,c:i?diff(a[i-1].s,p.s):null})),cy=asc.map(p=>p.c).filter(c=>c>=15&&c<=60);
@@ -858,7 +868,7 @@ function predictDay(d,m){const cc=cycleCtxs(d,m),items=cc||[{w:1,c:{since:99,rel
 const BN=['低め','ふつう','高め'],BC=['lv0','lv0','lv2'];
 function dayRow(d,r,m){const b=m.band(r.p),pos=r.ct.map((v,j)=>({v,n:m.feats[j].n})).filter(x=>x.v>0.15).sort((a,c)=>c.v-a.v).slice(0,3),neg=r.ct.map((v,j)=>({v,n:m.feats[j].n})).filter(x=>x.v<-0.15).sort((a,c)=>a.v-c.v).slice(0,2);
   const notes=[];if(!r.cyc)notes.push('生理の記録が古いため、周期は使っていません');if(!r.pr)notes.push('気圧の予報がない日です');
-  return `<div class='item' style='display:block'><div class='row2' style='align-items:center'><span class='dt'>${fd(d)}${d>today?" <span class='fcb'>予測</span>":''}</span><span><b>${Math.round(r.p*100)}%</b> <span class='lv ${BC[b]}'>${BN[b]}</span></span></div>`+
+  return `<div class='item' style='display:block'><div class='row2' style='align-items:center'><span class='dt'>${fd(d)}${d>today?" <span class='fcb'>予測</span>":''}${LOCK[d]?` <span class='sub'>📍${esc(LOCK[d])}</span>`:''}</span><span><b>${Math.round(r.p*100)}%</b> <span class='lv ${BC[b]}'>${BN[b]}</span></span></div>`+
     `<div class='sub'>${pos.length?'上げる要因：'+pos.map(x=>esc(x.n)).join('、'):'目立つ要因はありません'}${neg.length?'／下げる要因：'+neg.map(x=>esc(x.n)).join('、'):''}</div>${notes.length?`<div class='sub'>${notes.join('／')}</div>`:''}</div>`}
 function renderForecastModel(){const el=$('#fcm');if(!el)return;const m=buildModel();
   if(!m.ok){el.innerHTML=`<div class='card'><b>今後の頭痛リスク</b><p class='sub'>${m.why}</p></div>`;return}
@@ -898,6 +908,9 @@ async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st
       say('旅行先（'+r.lab+'）を取得中… '+r.s+'〜'+r.e);$('#hps').textContent='';const o0=diff(r.s,today)>85?AR:OM,bb=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=auto&start_date=${r.s}&end_date=${r.e}`;
       addHP(await getText(`${o0}?${bb}&hourly=surface_pressure`),{lock:r.lab});ck();
       addWX(await getText(`${o0}?${bb}&daily=${WXD}${o0===OM?',relative_humidity_2m_mean':''}`),{lock:r.lab});ck()}
+    for(const r of lockRanges(d=>d>=today&&d<=add(today,15))){const loc=lockLoc(r.s);if(!loc)continue;say('旅行先（'+r.lab+'）の予報を取得中…');$('#hps').textContent='';
+      const bb=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=auto&start_date=${r.s}&end_date=${r.e}`;
+      addHP(await getText(`${OM}?${bb}&hourly=surface_pressure`),{lock:r.lab});ck();addWX(await getText(`${OM}?${bb}&daily=${WXD},relative_humidity_2m_mean`),{lock:r.lab});ck()}
     say('最新の予報を取得中…');$('#hps').textContent='';
     addHP(await getText(`${OM}?${base}&hourly=surface_pressure&past_days=3&forecast_days=7`));ck();
     addWX(await getText(`${OM}?${base}&daily=${WXD},relative_humidity_2m_mean&past_days=3&forecast_days=7`));ck();
@@ -906,17 +919,10 @@ async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st
   }catch(e){say('更新できませんでした：'+((e&&e.message)||e)+'。通信できる場所で、もう一度お試しください。')}
   UPD=false}
 $('#updAll').onclick=()=>autoUpdate();
-$('#ploc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(2);$('#lon').value=p.coords.longitude.toFixed(2);$('#pst').textContent='現在地に変更しました。「気圧・天気を更新」を押してください。'},()=>{$('#pst').textContent='現在地を取得できませんでした'}):0;
-$('#pcrk').onclick=()=>{$('#lat').value=33.32;$('#lon').value=130.51;$('#pst').textContent='久留米市に戻しました。'};
+$('#ploc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{$('#lat').value=p.coords.latitude.toFixed(2);$('#lon').value=p.coords.longitude.toFixed(2);META.baseName='現在地';saveMeta();setBaseLbl();$('#pst').textContent='現在地に変更しました。「気圧・天気を更新」を押してください。'},()=>{$('#pst').textContent='現在地を取得できませんでした'}):0;
+$('#pcrk').onclick=()=>{$('#lat').value=33.32;$('#lon').value=130.51;META.baseName='久留米市';saveMeta();setBaseLbl();$('#pst').textContent='久留米市に戻しました。'};
 (()=>{const t=Number(META.updT)||0;$('#pst').textContent=t?'最終更新：'+new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ更新していません';
   if(navigator.onLine&&(META.upd!==today||Date.now()-t>6*3600e3))setTimeout(()=>autoUpdate(),1200)})();
-$('#tpp').onclick=async()=>{const f=$('#tf').value,t2=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=$('#tpl').value.replace(/（.*/,'');
-  if(!f||!la||!lo){$('#hps').textContent='場所と日付を選んでください';return}
-  try{$('#hps').textContent='取得中…';const u0=diff(f,today)>85?AR:OM,bb=`latitude=${la}&longitude=${lo}&start_date=${f}&end_date=${t2}&timezone=auto`;
-    addHP(await getText(`${u0}?${bb}&hourly=surface_pressure`),{lock:lab});
-    addWX(await getText(`${u0}?${bb}&daily=${WXD}${u0===OM?',relative_humidity_2m_mean':''}`),{lock:lab});
-    META.ll=META.ll||{};for(let d=f;d<=t2;d=add(d,1))META.ll[d]=[+la,+lo];saveMeta();$('#hps').textContent='旅行先（'+lab+'）の気圧と天気を追加しました'}
-  catch(e){$('#hps').textContent='取得できませんでした：'+((e&&e.message)||e)}};
 $('#exp').onclick=async()=>{try{
   const txt=JSON.stringify({v:2,D,EV,HP,LOCK,META,WX,BT}),name='headache-note-'+today+'.json',f=new File([txt],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'頭痛ノートのバックアップ'})}
@@ -929,6 +935,51 @@ const _rs0=renderStatus;renderStatus=function(){_rs0();try{const b=bLevel(),h=$(
   if(b.msg&&!$('#bn').innerHTML.includes(b.msg)){let dis=null;try{dis=localStorage.getItem('headache-dis')}catch(e){}if(dis!==today)$('#bn').innerHTML+=`<div class='card' style='border-color:var(--hi);font-size:14px'>🔔 ${esc(b.msg)}</div>`}}catch(e){}};
 setSt('この端末のブラウザに保存しています。ときどきバックアップを取ってください。');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+// ===== 旅行・出張など（久留米以外にいた日） =====
+let TRIP_NAME='';
+const baseName=()=>META.baseName||'久留米市';
+function setBaseLbl(){const e=$('#baseLbl');if(e)e.textContent='基本の場所：'+baseName()+'（緯度'+$('#lat').value+'・経度'+$('#lon').value+'）。久留米以外にいた日は、下の「旅行・出張など」で登録します。'}
+setBaseLbl();
+function renderTrips(){const el=$('#tls');if(!el)return;const rs=lockRanges(()=>true).reverse();
+  el.innerHTML=rs.length?rs.map(r=>{let miss=0;for(let d=r.s;d<=r.e;d=add(d,1))if(!PR[d]||(d<today&&!WX[d]))miss++;
+    return `<div class='item' style='display:block'><div class='row2'><span class='dt'>📍${esc(r.lab)}</span><span class='sub'>${fmtD(r.s)}${r.e!==r.s?'〜'+fmtD(r.e):''}（${diff(r.s,r.e)+1}日）</span></div><div class='sub'>${miss?'一部のデータは未取得です（「気圧・天気を更新」で取得します）':'この場所の気圧・天気を使っています'}</div><button class='btn s' data-unlock='${r.s}|${r.e}' style='margin:6px 0 0;padding:8px'>この期間を${esc(baseName())}に戻す</button></div>`}).join(''):`<p class='sub'>まだ登録がありません。</p>`}
+function renderLock(){renderTrips()}
+async function placeSearch(){const q=$('#tq').value.trim(),el=$('#tres');if(!q){el.innerHTML='';return}
+  el.innerHTML="<p class='sub'>探しています…</p>";
+  try{const j=JSON.parse(await getText('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=ja')),rs=j.results||[];
+    el.innerHTML=rs.length?rs.map((r,i)=>`<button class='btn s' data-pi='${i}' style='margin:4px 0;text-align:left'>${esc(r.name)}${r.admin1?'（'+esc(r.admin1)+(r.country?'・'+esc(r.country):'')+'）':''}</button>`).join(''):"<p class='sub'>見つかりませんでした。</p>";
+    el.querySelectorAll('[data-pi]').forEach(b=>b.onclick=()=>{const r=rs[+b.dataset.pi];$('#tla').value=r.latitude.toFixed(2);$('#tlo').value=r.longitude.toFixed(2);TRIP_NAME=r.name;$('#tsel').textContent='選んだ場所：'+r.name+'（緯度'+r.latitude.toFixed(2)+'・経度'+r.longitude.toFixed(2)+'）';el.innerHTML=''})
+  }catch(e){el.innerHTML="<p class='sub'>検索できませんでした："+esc((e&&e.message)||e)+"</p>"}}
+$('#tsb').onclick=placeSearch;
+$('#tpl').onchange=()=>{const p=PLACES[$('#tpl').value];$('#tla').value=p[0];$('#tlo').value=p[1];TRIP_NAME=$('#tpl').value.replace(/（.*/,'');$('#tsel').textContent=p[0]===''?'':'選んだ場所：'+TRIP_NAME};
+$('#tpp').onclick=async()=>{const f=$('#tf').value,t2=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=TRIP_NAME||$('#tpl').value.replace(/（.*/,''),msg=$('#tmsg');
+  if(!f||!la||!lo){msg.textContent='場所と日付を選んでください';return}
+  if(t2<f){msg.textContent='終了日が、開始日より前になっています';return}
+  const lim=add(today,15);let note='';
+  try{msg.textContent='取得中…';META.ll=META.ll||{};
+    if(f<=lim){const e2=t2>lim?lim:t2,u0=diff(f,today)>85?AR:OM,bb=`latitude=${la}&longitude=${lo}&start_date=${f}&end_date=${e2}&timezone=auto`;
+      $('#hps').textContent='';addHP(await getText(`${u0}?${bb}&hourly=surface_pressure`),{lock:lab});
+      addWX(await getText(`${u0}?${bb}&daily=${WXD}${u0===OM?',relative_humidity_2m_mean':''}`),{lock:lab});
+      if(/読み取れませんでした/.test($('#hps').textContent))throw new Error('取得したデータを読み取れませんでした');
+      if(t2>lim)note='16日より先の分は、近づいたら「気圧・天気を更新」で自動的に取得します。'}
+    else note='予報が取れる範囲（16日先まで）に入ったら、「気圧・天気を更新」で自動的に取得します。';
+    for(let d=f;d<=t2;d=add(d,1)){LOCK[d]=lab;META.ll[d]=[+la,+lo]}
+    saveLock();saveMeta();renderTrips();renderRec();
+    msg.textContent='登録しました：'+lab+'（'+fmtD(f)+(t2!==f?'〜'+fmtD(t2):'')+'）。'+note
+  }catch(e){msg.textContent='取得できませんでした：'+((e&&e.message)||e)}};
+function unlockRange(s,e){for(let d=s;d<=e;d=add(d,1)){delete LOCK[d];if(META.ll)delete META.ll[d];delete PR[d];delete WX[d];if(META.wxfc)delete META.wxfc[d];if(META.fcd)delete META.fcd[d];for(let h=0;h<24;h++)delete HP[d+'T'+String(h).padStart(2,'0')]}
+  try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(x){}
+  saveWX();saveLock();saveMeta();renderTrips();renderRec();autoUpdate()}
+function goTrip(d){const b=document.querySelector('nav button[data-t=rec]');if(b)b.click();$('#tf').value=d;$('#tt').value=d;$('#tmsg').textContent=fd(d)+' の場所を選んで、「取得して登録」を押してください。';$('#tripcard').scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-unlock],.tripl');if(!t)return;
+  if(t.dataset.unlock){const[s2,e2]=t.dataset.unlock.split('|');unlockRange(s2,e2)}else{e.preventDefault();goTrip(t.dataset.d)}});
+let RFARM=false;
+$('#refetch').onclick=()=>{if(!RFARM){RFARM=true;$('#refetch').textContent='もう一度押すと、取り直しを始めます';setTimeout(()=>{RFARM=false;$('#refetch').textContent='基本の場所のデータを、すべて取り直す'},6000);return}
+  RFARM=false;$('#refetch').textContent='基本の場所のデータを、すべて取り直す';
+  Object.keys(HP).forEach(k=>{if(!LOCK[k.slice(0,10)])delete HP[k]});Object.keys(PR).forEach(d=>{if(!LOCK[d])delete PR[d]});Object.keys(WX).forEach(d=>{if(!LOCK[d])delete WX[d]});
+  const kf={},kw={};for(const d in(META.fcd||{}))if(LOCK[d])kf[d]=META.fcd[d];for(const d in(META.wxfc||{}))if(LOCK[d])kw[d]=1;META.fcd=kf;META.wxfc=kw;
+  try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(x){}saveWX();saveMeta();renderRec();autoUpdate()};
+renderTrips();
 const _ra=renderAna;renderAna=function(){_ra();hrAna();renderVerdict();renderSpans()};
 const _ip=initPre;initPre=function(){_ip();$('#outlook').innerHTML='';hrPre();renderForecastModel()};
 purgeOrphans();saveEV();
