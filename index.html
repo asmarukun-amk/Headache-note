@@ -494,7 +494,7 @@ $('#tpp').onclick=async()=>{let x;try{x=await navigator.clipboard.readText()}cat
 $('#tcl').onclick=()=>{LOCK={};saveLock();renderLock()};
 renderLock();
 function addHP(txt,opt){opt=opt||{};try{
-  if(/\x22daily\x22\s*:/.test(txt)||/temperature_2m_max/.test(txt))return addWX(txt);
+  if(/\x22daily\x22\s*:/.test(txt)||/temperature_2m_max/.test(txt))return addWX(txt,opt);
   let t,v,part=false;
   try{const j=JSON.parse(txt);t=j.hourly.time;v=j.hourly.surface_pressure}
   catch(e){const b=/\x22surface_pressure\x22\s*:\s*\[([^\]]*)/.exec(txt),tm=(txt.match(/\d{4}-\d\d-\d\dT\d\d:\d\d/g)||[]);
@@ -762,11 +762,11 @@ async function* xmlChunks(f,prog){
 const OVC={n:0,cm:0,bbt:new Set()},OVP={},BTI={};let BT={};try{BT=JSON.parse(localStorage.getItem('headache-bt-v1')||'{}')}catch(e){}
 let WX={};try{WX=JSON.parse(localStorage.getItem('headache-wx-v1')||'{}')}catch(e){}
 function saveWX(){try{localStorage.setItem('headache-wx-v1',JSON.stringify(WX))}catch(e){}syncSoon()}
-function addWX(txt){try{
+function addWX(txt,opt){try{
   let j;const tt=String(txt||'').trim();
   try{j=JSON.parse(tt)}catch(e){j=JSON.parse(tt.charAt(0)==='{'?tt:(tt.charAt(0)==='"'?'{'+tt:'{"'+tt))}
   const d=j.daily,t=d.time,num=x=>(x==null||isNaN(x))?undefined:Number(x);let n=0;const has={};
-  t.forEach((day,i)=>{const g=k=>d[k]&&d[k][i],o={},tx=num(g('temperature_2m_max')),tn=num(g('temperature_2m_min')),tm=num(g('temperature_2m_mean')),pr=num(g('precipitation_sum')),sn=num(g('sunshine_duration')),rh=num(g('relative_humidity_2m_mean'));
+  t.forEach((day,i)=>{if(!(opt&&opt.lock)&&LOCK[day])return;const g=k=>d[k]&&d[k][i],o={},tx=num(g('temperature_2m_max')),tn=num(g('temperature_2m_min')),tm=num(g('temperature_2m_mean')),pr=num(g('precipitation_sum')),sn=num(g('sunshine_duration')),rh=num(g('relative_humidity_2m_mean'));
     if(tx!==undefined)o.tx=tx;if(tn!==undefined)o.tn=tn;if(tm!==undefined)o.tm=tm;else if(tx!==undefined&&tn!==undefined)o.tm=+((tx+tn)/2).toFixed(1);
     if(pr!==undefined)o.pr=pr;if(sn!==undefined)o.sun=+(sn/3600).toFixed(1);if(rh!==undefined)o.rh=rh;
     if(Object.keys(o).length){WX[day]=Object.assign({},WX[day]||{},o);n++;META.wxfc=META.wxfc||{};if(day>=today)META.wxfc[day]=1;else delete META.wxfc[day];for(const k in o)has[k]=1}});
@@ -779,7 +779,7 @@ const WXD='temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitati
 function wxUrl(s,e){const base='latitude=33.32&amp;longitude=130.51&amp;timezone=Asia%2FTokyo';
   return diff(s,today)<=90?`https://api.open-meteo.com/v1/forecast?${base}&amp;daily=${WXD},relative_humidity_2m_mean&amp;past_days=${Math.min(92,Math.max(1,diff(s,today)))}&amp;forecast_days=1`
     :`https://archive-api.open-meteo.com/v1/archive?${base}&amp;daily=${WXD}&amp;start_date=${s}&amp;end_date=${e}`}
-function wxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!WX[d]||!isn(WX[d].tx)||(META.wxfc&&META.wxfc[d])){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function wxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if((!WX[d]||!isn(WX[d].tx)||(META.wxfc&&META.wxfc[d]))&&!LOCK[d]){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
 function wxRanges(){const cut=add(today,-91),out=[];
   wxMissing().forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}
     if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
@@ -882,8 +882,10 @@ $('#go').onclick=()=>{const m=buildModel(),d=$('#pd').value;if(!m.ok||!d){$('#pr
 const OM='https://api.open-meteo.com/v1/forecast',AR='https://archive-api.open-meteo.com/v1/archive';
 const qBase=(la,lo)=>`latitude=${la}&longitude=${lo}&timezone=auto`;
 async function getText(u){const r=await fetch(u);if(!r.ok)throw new Error('通信エラー（'+r.status+'）');return r.text()}
-function pxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!PR[d]||fcDay(d)){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function pxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if((!PR[d]||fcDay(d))&&!LOCK[d]){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
 function splitR(rs){const cut=add(today,-91),out=[];rs.forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
+function lockRanges(pred){const ds=Object.keys(LOCK).filter(pred).sort(),out=[];ds.forEach(d=>{const l=out[out.length-1];if(l&&LOCK[d]===l.lab&&diff(l.e,d)===1)l.e=d;else out.push({s:d,e:d,lab:LOCK[d]})});return out}
+function lockLoc(d){const ll=META.ll&&META.ll[d];if(ll)return ll;const p=PLACES[LOCK[d]];return p&&p[0]!==''?p:null}
 let UPD=false;
 async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st.textContent=t},ck=()=>{if(/読み取れませんでした/.test($('#hps').textContent))throw new Error('取得したデータを読み取れませんでした')};
   try{const la=+$('#lat').value||33.32,lo=+$('#lon').value||130.51;LOC={lat:la,lon:lo};try{localStorage.setItem('headache-loc',JSON.stringify(LOC))}catch(e){}
@@ -892,6 +894,10 @@ async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st
       addHP(await getText(pb(r,'hourly=surface_pressure')||`${AR}?${base}&hourly=surface_pressure&start_date=${r.s}&end_date=${r.e}`));ck()}
     for(const r of splitR(wxMissing())){say('天気を取得中… '+r.s+'〜'+r.e);$('#hps').textContent='';
       addWX(await getText(pb(r,'daily='+WXD+',relative_humidity_2m_mean')||`${AR}?${base}&daily=${WXD}&start_date=${r.s}&end_date=${r.e}`));ck()}
+    for(const r of lockRanges(d=>d<today&&(fcDay(d)||(META.wxfc&&META.wxfc[d])||!PR[d]||!WX[d]||!isn(WX[d].tx)))){const loc=lockLoc(r.s);if(!loc)continue;
+      say('旅行先（'+r.lab+'）を取得中… '+r.s+'〜'+r.e);$('#hps').textContent='';const o0=diff(r.s,today)>85?AR:OM,bb=`latitude=${loc[0]}&longitude=${loc[1]}&timezone=auto&start_date=${r.s}&end_date=${r.e}`;
+      addHP(await getText(`${o0}?${bb}&hourly=surface_pressure`),{lock:r.lab});ck();
+      addWX(await getText(`${o0}?${bb}&daily=${WXD}${o0===OM?',relative_humidity_2m_mean':''}`),{lock:r.lab});ck()}
     say('最新の予報を取得中…');$('#hps').textContent='';
     addHP(await getText(`${OM}?${base}&hourly=surface_pressure&past_days=3&forecast_days=7`));ck();
     addWX(await getText(`${OM}?${base}&daily=${WXD},relative_humidity_2m_mean&past_days=3&forecast_days=7`));ck();
@@ -904,9 +910,13 @@ $('#ploc').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPos
 $('#pcrk').onclick=()=>{$('#lat').value=33.32;$('#lon').value=130.51;$('#pst').textContent='久留米市に戻しました。'};
 (()=>{const t=Number(META.updT)||0;$('#pst').textContent=t?'最終更新：'+new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'まだ更新していません';
   if(navigator.onLine&&(META.upd!==today||Date.now()-t>6*3600e3))setTimeout(()=>autoUpdate(),1200)})();
-$('#tpp').onclick=async()=>{const f=$('#tf').value,t=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=$('#tpl').value.replace(/（.*/,'');
+$('#tpp').onclick=async()=>{const f=$('#tf').value,t2=$('#tt').value||f,la=$('#tla').value,lo=$('#tlo').value,lab=$('#tpl').value.replace(/（.*/,'');
   if(!f||!la||!lo){$('#hps').textContent='場所と日付を選んでください';return}
-  try{$('#hps').textContent='取得中…';const u=`${diff(f,today)>85?AR:OM}?latitude=${la}&longitude=${lo}&hourly=surface_pressure&start_date=${f}&end_date=${t}&timezone=auto`;addHP(await getText(u),{lock:lab})}catch(e){$('#hps').textContent='取得できませんでした：'+((e&&e.message)||e)}};
+  try{$('#hps').textContent='取得中…';const u0=diff(f,today)>85?AR:OM,bb=`latitude=${la}&longitude=${lo}&start_date=${f}&end_date=${t2}&timezone=auto`;
+    addHP(await getText(`${u0}?${bb}&hourly=surface_pressure`),{lock:lab});
+    addWX(await getText(`${u0}?${bb}&daily=${WXD}${u0===OM?',relative_humidity_2m_mean':''}`),{lock:lab});
+    META.ll=META.ll||{};for(let d=f;d<=t2;d=add(d,1))META.ll[d]=[+la,+lo];saveMeta();$('#hps').textContent='旅行先（'+lab+'）の気圧と天気を追加しました'}
+  catch(e){$('#hps').textContent='取得できませんでした：'+((e&&e.message)||e)}};
 $('#exp').onclick=async()=>{try{
   const txt=JSON.stringify({v:2,D,EV,HP,LOCK,META,WX,BT}),name='headache-note-'+today+'.json',f=new File([txt],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'頭痛ノートのバックアップ'})}
