@@ -769,7 +769,7 @@ function addWX(txt){try{
   t.forEach((day,i)=>{const g=k=>d[k]&&d[k][i],o={},tx=num(g('temperature_2m_max')),tn=num(g('temperature_2m_min')),tm=num(g('temperature_2m_mean')),pr=num(g('precipitation_sum')),sn=num(g('sunshine_duration')),rh=num(g('relative_humidity_2m_mean'));
     if(tx!==undefined)o.tx=tx;if(tn!==undefined)o.tn=tn;if(tm!==undefined)o.tm=tm;else if(tx!==undefined&&tn!==undefined)o.tm=+((tx+tn)/2).toFixed(1);
     if(pr!==undefined)o.pr=pr;if(sn!==undefined)o.sun=+(sn/3600).toFixed(1);if(rh!==undefined)o.rh=rh;
-    if(Object.keys(o).length){WX[day]=Object.assign({},WX[day]||{},o);n++;for(const k in o)has[k]=1}});
+    if(Object.keys(o).length){WX[day]=Object.assign({},WX[day]||{},o);n++;META.wxfc=META.wxfc||{};if(day>=today)META.wxfc[day]=1;else delete META.wxfc[day];for(const k in o)has[k]=1}});
   if(!n)throw 0;
   saveWX();META.wx=today;saveMeta();$('#hpt').value='';
   $('#hps').textContent=n+'日分の天気を追加しました（'+['気温','降水','日照','湿度'].filter((x,i)=>has[['tm','pr','sun','rh'][i]]).join('・')+'）。合計'+Object.keys(WX).length+'日';
@@ -779,7 +779,7 @@ const WXD='temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitati
 function wxUrl(s,e){const base='latitude=33.32&amp;longitude=130.51&amp;timezone=Asia%2FTokyo';
   return diff(s,today)<=90?`https://api.open-meteo.com/v1/forecast?${base}&amp;daily=${WXD},relative_humidity_2m_mean&amp;past_days=${Math.min(92,Math.max(1,diff(s,today)))}&amp;forecast_days=1`
     :`https://archive-api.open-meteo.com/v1/archive?${base}&amp;daily=${WXD}&amp;start_date=${s}&amp;end_date=${e}`}
-function wxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!WX[d]||!isn(WX[d].tx)){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function wxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!WX[d]||!isn(WX[d].tx)||(META.wxfc&&META.wxfc[d])){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
 function wxRanges(){const cut=add(today,-91),out=[];
   wxMissing().forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}
     if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
@@ -882,7 +882,7 @@ $('#go').onclick=()=>{const m=buildModel(),d=$('#pd').value;if(!m.ok||!d){$('#pr
 const OM='https://api.open-meteo.com/v1/forecast',AR='https://archive-api.open-meteo.com/v1/archive';
 const qBase=(la,lo)=>`latitude=${la}&longitude=${lo}&timezone=auto`;
 async function getText(u){const r=await fetch(u);if(!r.ok)throw new Error('通信エラー（'+r.status+'）');return r.text()}
-function pxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!PR[d]){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
+function pxMissing(){const out=[];spans().forEach(sp=>{let cur=null;for(let d=sp.s;d<=sp.e&&d<today;d=add(d,1)){if(!PR[d]||fcDay(d)){if(cur)cur.e=d;else{cur={s:d,e:d};out.push(cur)}}else cur=null}});return out}
 function splitR(rs){const cut=add(today,-91),out=[];rs.forEach(r=>{if(r.s<=cut){let a=r.s;const b=r.e<cut?r.e:cut;while(a<=b){const e2=minD(add(a,365),b);out.push({s:a,e:e2});a=add(e2,1)}}if(r.e>cut)out.push({s:r.s>cut?r.s:add(cut,1),e:r.e})});return out}
 let UPD=false;
 async function autoUpdate(){if(UPD)return;UPD=true;const st=$('#pst'),say=t=>{st.textContent=t},ck=()=>{if(/読み取れませんでした/.test($('#hps').textContent))throw new Error('取得したデータを読み取れませんでした')};
