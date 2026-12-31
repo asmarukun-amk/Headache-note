@@ -133,8 +133,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <button class="btn" id="go">予測する</button></div>
 <div id="hrpre"></div><div id="preout"></div><div id="outlook"></div>
 </section>
-<section id="lst" class="hide"><div id="lstout"></div></section></main>
+<section id="lst" class="hide"><div id="lstout"></div></section><p class='sub' style='text-align:center;margin-top:16px'>版 2026.12.19d</p></main>
 <script>
+(function(){const show=m=>{let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:sticky;top:0;z-index:99;background:#f9d6d3;color:#9b1c14;padding:8px 12px;font-size:13px';document.body.prepend(b)}b.textContent='エラー：'+m};addEventListener('error',e=>show((e.message||'')+(e.lineno?'（'+e.lineno+'行）':'')));addEventListener('unhandledrejection',e=>show((e.reason&&e.reason.message)||String(e.reason)))})();
 const KEY='headache-notes-v1';let D={};
 try{D=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}syncSoon()};
@@ -556,7 +557,7 @@ function restore(txt){let o;
   try{
     if(o&&o.v===2){Object.assign(D,o.D||{});EV=EV.concat(o.EV||[]);Object.assign(HP,o.HP||{});Object.assign(LOCK,o.LOCK||{});Object.assign(META,o.META||{});Object.assign(WX,o.WX||{});Object.assign(BT,o.BT||{})}else Object.assign(D,o);
     purgeOrphans();store();saveEV();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP))}catch(e){}
-    saveLock();rebuildPR();renderRec();load();renderLock();
+    saveWX();saveMeta();try{localStorage.setItem('headache-bt-v1',JSON.stringify(BT))}catch(e){}saveLock();rebuildPR();try{localStorage.setItem(KP,JSON.stringify(PR))}catch(e){}renderRec();load();renderLock();
     $('#imps').textContent='復元しました（記録のある日 '+Object.keys(D).length+'日／時刻つき頭痛 '+EV.filter(x=>x.k==='h').length+'件／気圧 '+Object.keys(HP).length+'時間）'
   }catch(e){$('#imps').textContent='復元中にエラーが出ました：'+((e&&e.message)||e)}}
 $('#impf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
@@ -943,7 +944,8 @@ setBaseLbl();
 function renderTrips(){const el=$('#tls');if(!el)return;const rs=lockRanges(()=>true).reverse();
   el.innerHTML=rs.length?rs.map(r=>{let miss=0;for(let d=r.s;d<=r.e;d=add(d,1))if(!PR[d]||(d<today&&!WX[d]))miss++;
     return `<div class='item' style='display:block'><div class='row2'><span class='dt'>📍${esc(r.lab)}</span><span class='sub'>${fmtD(r.s)}${r.e!==r.s?'〜'+fmtD(r.e):''}（${diff(r.s,r.e)+1}日）</span></div><div class='sub'>${miss?'一部のデータは未取得です（「気圧・天気を更新」で取得します）':'この場所の気圧・天気を使っています'}</div><button class='btn s' data-unlock='${r.s}|${r.e}' style='margin:6px 0 0;padding:8px'>この期間を${esc(baseName())}に戻す</button></div>`}).join(''):`<p class='sub'>まだ登録がありません。</p>`}
-function renderLock(){renderTrips()}
+var TRIPS_READY=false;
+function renderLock(){if(TRIPS_READY)renderTrips()}
 async function placeSearch(){const q=$('#tq').value.trim(),el=$('#tres');if(!q){el.innerHTML='';return}
   el.innerHTML="<p class='sub'>探しています…</p>";
   try{const j=JSON.parse(await getText('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=ja')),rs=j.results||[];
@@ -979,7 +981,7 @@ $('#refetch').onclick=()=>{if(!RFARM){RFARM=true;$('#refetch').textContent='も�
   Object.keys(HP).forEach(k=>{if(!LOCK[k.slice(0,10)])delete HP[k]});Object.keys(PR).forEach(d=>{if(!LOCK[d])delete PR[d]});Object.keys(WX).forEach(d=>{if(!LOCK[d])delete WX[d]});
   const kf={},kw={};for(const d in(META.fcd||{}))if(LOCK[d])kf[d]=META.fcd[d];for(const d in(META.wxfc||{}))if(LOCK[d])kw[d]=1;META.fcd=kf;META.wxfc=kw;
   try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP));localStorage.setItem(KP,JSON.stringify(PR))}catch(x){}saveWX();saveMeta();renderRec();autoUpdate()};
-renderTrips();
+rebuildPR();TRIPS_READY=true;renderTrips();
 const _ra=renderAna;renderAna=function(){_ra();hrAna();renderVerdict();renderSpans()};
 const _ip=initPre;initPre=function(){_ip();$('#outlook').innerHTML='';hrPre();renderForecastModel()};
 purgeOrphans();saveEV();
