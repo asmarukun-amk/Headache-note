@@ -2,6 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>頭痛ノート</title>
+<meta name="app-version" content="2026.12.19e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="頭痛ノート">
@@ -47,9 +48,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 :root[data-theme="dark"] .pv1{color:#e8b04a}
 .lk{display:inline-block;padding:6px 14px;margin:6px 6px 0 0;border:1px solid var(--ac);border-radius:99px;text-decoration:none;color:var(--ac);font-size:14px}
 .fcb{font-size:11px;padding:0 6px;border:1px dashed var(--sub);border-radius:6px;color:var(--sub);font-style:italic;margin-left:4px;white-space:nowrap}
-</style></head><body><main>
+</style></head><body>
+<div id="rescue" style="display:none;position:sticky;top:0;z-index:100;background:#f9d6d3;color:#7a1710;padding:12px;font-size:14px;line-height:1.5">
+<b>うまく起動できませんでした。</b><div id="rsm" style="font-size:12px;margin:4px 0;word-break:break-all"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rsx" style="padding:10px 14px;font-size:15px">データを書き出す（救出）</button><button id="rsr" style="padding:10px 14px;font-size:15px">更新して開き直す</button></div></div>
+<script>(function(){window.__lastErr='';window.addEventListener('error',function(e){window.__lastErr=(e.message||'')+(e.lineno?' ('+e.lineno+'行)':'')});
+var rs=document.getElementById('rescue'),mm=document.getElementById('rsm');
+setTimeout(function(){if(!window.__appOK){rs.style.display='block';mm.textContent=window.__lastErr||'画面の準備が終わりませんでした（原因は不明です）'}},3000);
+document.getElementById('rsx').onclick=async function(){try{var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('headache-')===0)o[k]=localStorage.getItem(k)}
+var txt=JSON.stringify({rescue:1,keys:o}),name='headache-rescue-'+new Date().toISOString().slice(0,10)+'.json',f=new File([txt],name,{type:'application/json'});
+if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'頭痛ノートの救出データ'});else{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click()}}catch(e){if(!e||e.name!=='AbortError')mm.textContent='書き出せませんでした：'+(e&&e.message)}};
+document.getElementById('rsr').onclick=async function(){try{if(window.caches){var ks=await caches.keys();for(var i=0;i<ks.length;i++)await caches.delete(ks[i])}if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistrations();for(var j=0;j<rg.length;j++)await rg[j].unregister()}}catch(e){}location.replace(location.pathname+'?r='+Date.now())};
+})();</script>
+<main>
 <h1>頭痛ノート</h1>
-<nav><button data-t="rec" class="on">記録</button><button data-t="ana">分析</button><button data-t="pre">予測</button><button data-t="lst">一覧</button></nav><div id="bn"></div>
+<nav><button data-t="rec" class="on">記録</button><button data-t="ana">分析</button><button data-t="pre">予測</button><button data-t="lst">一覧</button></nav><div id="bn"></div><div id="verbox"></div>
 
 <section id="rec">
 <div id="stat"></div>
@@ -126,6 +139,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 <section id="pre" class="hide">
 <div id="fcm"></div>
+<div id="rev"></div>
 <div class="card">
 <label>予測したい日</label><input type="date" id="pd">
 <label>気圧を手動で指定（空欄なら自動取得の値を使用）</label>
@@ -133,7 +147,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <button class="btn" id="go">予測する</button></div>
 <div id="hrpre"></div><div id="preout"></div><div id="outlook"></div>
 </section>
-<section id="lst" class="hide"><div id="lstout"></div></section><p class='sub' style='text-align:center;margin-top:16px'>版 2026.12.19d</p></main>
+<section id="lst" class="hide"><div id="lstout"></div></section><p class='sub' style='text-align:center;margin-top:16px'>版 2026.12.19e</p></main>
 <script>
 (function(){const show=m=>{let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:sticky;top:0;z-index:99;background:#f9d6d3;color:#9b1c14;padding:8px 12px;font-size:13px';document.body.prepend(b)}b.textContent='エラー：'+m};addEventListener('error',e=>show((e.message||'')+(e.lineno?'（'+e.lineno+'行）':'')));addEventListener('unhandledrejection',e=>show((e.reason&&e.reason.message)||String(e.reason)))})();
 const KEY='headache-notes-v1';let D={};
@@ -554,6 +568,7 @@ $('#cnext').onclick=()=>{if(CO>0){CO--;chart()}};
 let RFT='';
 function restore(txt){let o;
   try{o=JSON.parse(txt)}catch(e){$('#imps').textContent='JSONとして読み取れませんでした。ファイルを選んだあと「復元」を押しましたか？ 空の場合や、途中で切れている場合もこの表示になります。';return}
+  if(o&&o.rescue&&o.keys){for(const k in o.keys){try{localStorage.setItem(k,o.keys[k])}catch(e){}}$('#imps').textContent='救出データを復元しました。再読み込みします…';setTimeout(()=>location.reload(),700);return}
   try{
     if(o&&o.v===2){Object.assign(D,o.D||{});EV=EV.concat(o.EV||[]);Object.assign(HP,o.HP||{});Object.assign(LOCK,o.LOCK||{});Object.assign(META,o.META||{});Object.assign(WX,o.WX||{});Object.assign(BT,o.BT||{})}else Object.assign(D,o);
     purgeOrphans();store();saveEV();try{localStorage.setItem('headache-hp-v1',JSON.stringify(HP))}catch(e){}
@@ -854,10 +869,17 @@ function buildModel(){
   for(let f=0;f<5;f++){const tr=[],te=[];days.forEach((d,i)=>{(fold(d)===f?te:tr).push(i)});const md=fit(tr);te.forEach(i=>{oof[i]=predRow(md,i)})}
   const sorted=[...oof].sort((a,b)=>a-b),qv=p=>sorted[Math.floor(p*(sorted.length-1))],th=[qv(.4),qv(.8)],band=p=>p<th[0]?0:p<th[1]?1:2;
   const br=[0,1,2].map(b=>{let a=0,n=0;oof.forEach((p,i)=>{if(band(p)===b){n++;a+=y[i]}});return{n,r:n?a/n:0}});
+  const base0=y.reduce((a,b)=>a+b,0)/y.length;
+  const sub=allow=>{const sm=idx=>feats0.map((f,j)=>{if(!allow(f))return false;if(f.cyc)return true;let a=0,b=0,c=0,e=0;idx.forEach(i=>{const x=rows0[i][j];if(x){y[i]?a++:b++}else{y[i]?c++:e++}});
+      const n1=a+b;if(n1<10||c+e<10)return false;const p=fisherP(a,b,c,e),r=(a/n1)/((c/(c+e))||1e-9);return(p<0.15&&r>1)||(p<0.05&&r<1)});
+    const ft=idx=>{const cols=sm(idx).map((v,j)=>v?j:-1).filter(j=>j>=0);return{cols,w:fitLogit(idx.map(i=>cols.map(j=>rows0[i][j])),idx.map(i=>y[i]),lam)}};
+    const pr=(md,i)=>{let z=md.w[0];md.cols.forEach((j,k)=>{z+=md.w[k+1]*rows0[i][j]});return sigm(z)},o2=new Array(days.length);
+    for(let f=0;f<5;f++){const tr=[],te=[];days.forEach((d,i)=>{(fold(d)===f?te:tr).push(i)});const md=ft(tr);te.forEach(i=>{o2[i]=pr(md,i)})}
+    return{auc:aucOf(o2,y),oof:o2,names:ft(days.map((_,i)=>i)).cols.map(j=>feats0[j].n)}};
   const cyL=[];for(let i=1;i<st.length;i++){const k=diff(st[i-1],st[i]);if(k>=21&&k<=45)cyL.push(k)}
   const rc=cyL.slice(-6),mean=rc.length?Math.round(rc.reduce((a,b)=>a+b)/rc.length):33,all6=cyL.length?cyL.reduce((a,b)=>a+b)/cyL.length:mean,
     sd=Math.max(3,cyL.length>2?Math.sqrt(cyL.reduce((a,b)=>a+(b-all6)*(b-all6),0)/cyL.length):5);
-  MKEY=key;return MODEL={ok:true,feats,w,dropped,auc:aucOf(oof,y),th,band,br,base:y.reduce((a,b)=>a+b,0)/y.length,n:days.length,hn,st,mean,sd,wxCov}}
+  MKEY=key;return MODEL={ok:true,feats,w,dropped,sub,cols:fin.cols,rows0,days,y,oof,auc:aucOf(oof,y),th,band,br,base:y.reduce((a,b)=>a+b,0)/y.length,n:days.length,hn,st,mean,sd,wxCov}}
 function cycleCtxs(d,m){const last=m.st[m.st.length-1];if(!last||diff(last,today)>70)return null;
   const out=[];let tw=0;
   for(let k=-12;k<=12;k++){let ns=add(last,m.mean+k);if(ns<add(today,-1))continue;const w=Math.exp(-k*k/(2*m.sd*m.sd));
@@ -872,7 +894,7 @@ function dayRow(d,r,m){const b=m.band(r.p),pos=r.ct.map((v,j)=>({v,n:m.feats[j].
   return `<div class='item' style='display:block'><div class='row2' style='align-items:center'><span class='dt'>${fd(d)}${d>today?" <span class='fcb'>予測</span>":''}${LOCK[d]?` <span class='sub'>📍${esc(LOCK[d])}</span>`:''}</span><span><b>${Math.round(r.p*100)}%</b> <span class='lv ${BC[b]}'>${BN[b]}</span></span></div>`+
     `<div class='sub'>${pos.length?'上げる要因：'+pos.map(x=>esc(x.n)).join('、'):'目立つ要因はありません'}${neg.length?'／下げる要因：'+neg.map(x=>esc(x.n)).join('、'):''}</div>${notes.length?`<div class='sub'>${notes.join('／')}</div>`:''}</div>`}
 function renderForecastModel(){const el=$('#fcm');if(!el)return;const m=buildModel();
-  if(!m.ok){el.innerHTML=`<div class='card'><b>今後の頭痛リスク</b><p class='sub'>${m.why}</p></div>`;return}
+  if(!m.ok){el.innerHTML=`<div class='card'><b>今後の頭痛リスク</b><p class='sub'>${m.why}</p></div>`;renderReview(m);return}
   let o=`<div class='card'><b>今後7日間の頭痛リスク</b><p class='sub' style='margin:4px 0 8px'>分析で関連が見られた要因（生理周期・気圧${m.wxCov>=0.7?'・天気':''}）から、日ごとの確率を出しています。</p>`;
   for(let i=0;i<7;i++){const d=add(today,i);o+=dayRow(d,predictDay(d,m),m)}
   const a=m.auc,q=a>=0.7?'そこそこ当たる':a>=0.65?'弱いが、当てずっぽうよりは当たる':a>=0.55?'かなり弱く、目安程度':'ほとんど当てにならない';
@@ -884,7 +906,30 @@ function renderForecastModel(){const el=$('#fcm');if(!el)return;const m=buildMod
   const needW=m.feats.some(f=>f.wx)&&!(WX[add(today,1)]&&WX[add(today,2)]),ks=Object.keys(HP).sort(),needP=!ks.length||ks[ks.length-1].slice(0,10)<add(today,3);
   if(needW||needP)o+=`<p class='sub' style='margin:8px 0 0'>予報のデータが足りません。「予報を更新」を押すと、最新の予報を取得して予測に反映します。</p><button class='btn s' id='fcp'>予報を更新</button>`;
   el.innerHTML=o+`<p class='sub'>確率は目安です。診断や治療の代わりにはなりません。</p></div>`;
-  const fb=$('#fcp');if(fb)fb.onclick=async()=>{fb.textContent='更新中…';await autoUpdate();renderForecastModel()}}
+  const fb=$('#fcp');if(fb)fb.onclick=async()=>{fb.textContent='更新中…';await autoUpdate();renderForecastModel()};renderReview(m)}
+function renderReview(m){const el=$('#rev');if(!el)return;if(!m.ok){el.innerHTML='';return}
+  const n=m.days.length,pc=(a,b)=>b?Math.round(a/b*100):0,cat=f=>f.cyc?'生理周期':f.k==='pd'?'気圧':'天気',last=[];for(let i=Math.max(0,n-60);i<n;i++)last.push(i);
+  const pmax=Math.max(0.4,...last.map(i=>m.oof[i])),W=340,H=140,top=22,bot=118,sx=W/last.length;let svg='';
+  last.forEach((i,k)=>{const p=m.oof[i],b=m.band(p),h=p/pmax*(bot-top),col=b===2?'var(--hi)':b===1?'#d9a441':'var(--ac)';
+    svg+=`<rect x="${(k*sx+0.5).toFixed(1)}" y="${(bot-h).toFixed(1)}" width="${Math.max(sx-1,1).toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" opacity=".55"/>`;
+    if(m.y[i])svg+=`<circle cx="${(k*sx+sx/2).toFixed(1)}" cy="10" r="${Math.max(2.2,Math.min(4,sx/2)).toFixed(1)}" fill="var(--hi)"/>`});
+  svg+=`<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--bd)"/><text x="2" y="${top-4}" font-size="9" fill="var(--sub)">${Math.round(pmax*100)}%</text><text x="0" y="${H-4}" font-size="10" fill="var(--sub)">${fmtD(m.days[last[0]])}</text><text x="${W}" y="${H-4}" font-size="10" text-anchor="end" fill="var(--sub)">${fmtD(m.days[last[last.length-1]])}</text>`;
+  const rows=[0,1,2].map(b=>{let a=0,c=0;m.oof.forEach((p,i)=>{if(m.band(p)===b){c++;a+=m.y[i]}});return{b,c,a}}),totH=m.y.reduce((x,v)=>x+v,0),BN3=['低め','ふつう','高め'];
+  const g=[['全部（いまの予測）',null],['生理周期だけ',f=>f.cyc],['気圧だけ',f=>f.k==='pd'],['天気だけ',f=>!!f.wx]];
+  const res=g.map(([nm,fn])=>{const r=fn?m.sub(fn):{auc:m.auc,oof:m.oof,names:m.feats.map(f=>f.n)},so=[...r.oof].sort((a,b)=>a-b),th=so[Math.floor(0.8*(so.length-1))];let a=0,c=0;r.oof.forEach((p,i)=>{if(p>=th){c++;a+=m.y[i]}});return{nm,auc:r.auc,hi:c?a/c:0,names:r.names}});
+  const cyA=res[1].auc,allA=res[0].auc,adds=[['気圧',res[2].auc],['天気',res[3].auc]].filter(x=>x[1]>0.53);
+  const concl=cyA>=allA-0.03?'生理周期だけで、全体とほぼ同じ当たり具合です。予測は、ほぼ生理周期で決まっています。'+(adds.length?adds.map(x=>x[0]).join('・')+'は、単独でも少し手がかりがありますが、生理周期に足しても、上乗せはわずかです。':'気圧・天気は、予測にほとんど上乗せしていません。'):'生理周期に、'+(adds.map(x=>x[0]).join('・')||'気圧・天気')+'を足すと、当たり具合が上がります（'+cyA.toFixed(2)+'→'+allA.toFixed(2)+'）。';
+  const lst=last.slice(-30).reverse().map(i=>{const p=m.oof[i],b=m.band(p);let bj=-1,bv=0.15;m.cols.forEach((c,k)=>{const v=m.w[k+1]*m.rows0[i][c];if(v>bv){bv=v;bj=k}});const why=bj>=0?`[${cat(m.feats[bj])}] ${m.feats[bj].n.replace(/（.*/,'')}`:'';
+    return `<div class='item' style='display:block'><div class='row2'><span class='dt'>${fd(m.days[i])}</span><span><b>${Math.round(p*100)}%</b> <span class='lv ${BC[b]}'>${BN3[b]}</span> ${m.y[i]?"<span class='pill'>頭痛あり</span>":"<span class='sub'>なし</span>"}</span></div>${why?`<div class='sub'>主な要因：${esc(why)}</div>`:''}</div>`}).join('');
+  el.innerHTML=`<div class='card'><b>予測の答え合わせ</b><p class='sub' style='margin:4px 0 8px'>その日を除いて学習した予測と、実際の結果を比べています（過去の記録で確かめた結果です）。</p>
+<div class='wrap'><svg viewBox='0 0 ${W} ${H}' width='100%'>${svg}</svg></div>
+<p class='sub'>棒＝予測の確率（青：低め／橙：ふつう〜やや高め／赤：高め）　●＝実際に頭痛があった日（直近${last.length}日）</p>
+<table style='width:100%;border-collapse:collapse;font-size:13px;margin:6px 0'><tr><th style='text-align:left'>予測</th><th>日数</th><th>頭痛が出た日</th><th>頭痛率</th></tr>${rows.map(r=>`<tr style='border-top:1px solid var(--bd)'><td style='padding:6px 2px'>${BN3[r.b]}</td><td style='text-align:center'>${r.c}</td><td style='text-align:center'>${r.a}</td><td style='text-align:center'><b>${pc(r.a,r.c)}%</b></td></tr>`).join('')}</table>
+<p class='sub'>頭痛があった${totH}日のうち、「高め」と予測できたのは ${rows[2].a}日（${pc(rows[2].a,totH)}%）、「ふつう」以上なら ${rows[1].a+rows[2].a}日（${pc(rows[1].a+rows[2].a,totH)}%）でした。「高め」と予測した${rows[2].c}日のうち、実際に頭痛が出たのは ${rows[2].a}日（${pc(rows[2].a,rows[2].c)}%）です。</p>
+<b style='display:block;margin-top:10px'>何が予測に効いているか</b>
+<table style='width:100%;border-collapse:collapse;font-size:13px;margin:6px 0'><tr><th style='text-align:left'>使う要因</th><th>当たり具合</th><th>上位2割の日の頭痛率</th></tr>${res.map(r=>`<tr style='border-top:1px solid var(--bd)'><td style='padding:6px 2px'>${esc(r.nm)}</td><td style='text-align:center'>${r.auc.toFixed(2)}</td><td style='text-align:center'>${Math.round(r.hi*100)}%</td></tr>`).join('')}</table>
+<p>${concl}</p><p class='sub'>当たり具合は 0.5＝当てずっぽう、1.0＝完全に当たる、です。「気圧だけ」「天気だけ」の行が 0.50 前後なら、その要因だけでは手がかりがほとんどありません。</p>
+<details><summary class='sub'>日ごとの予測と結果（直近30日）</summary>${lst}</details></div>`}
 const _rr2=renderRec;renderRec=function(){_rr2();if(!$('#pre').classList.contains('hide'))renderForecastModel()};
 $('#go').onclick=()=>{const m=buildModel(),d=$('#pd').value;if(!m.ok||!d){$('#preout').innerHTML=`<div class='card'><p class='sub'>${m.ok?'日付を選んでください。':m.why}</p></div>`;return}
   OV={};const p=parseFloat($('#pp').value),q=parseFloat($('#pq').value);if(isn(p))OV[d]=p;if(isn(q))OV[add(d,-1)]=q;
@@ -986,4 +1031,11 @@ const _ra=renderAna;renderAna=function(){_ra();hrAna();renderVerdict();renderSpa
 const _ip=initPre;initPre=function(){_ip();$('#outlook').innerHTML='';hrPre();renderForecastModel()};
 purgeOrphans();saveEV();
 load();renderRec();evChips();
+window.__appOK=true;
+const APP_VER='2026.12.19e';
+async function checkVer(){try{if(!navigator.onLine)return;const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}),t=await r.text(),m=t.match(/name="app-version" content="([^"]+)"/);
+  if(m&&m[1]!==APP_VER){$('#verbox').innerHTML=`<div class='card' style='border-color:var(--ac)'>新しい版があります（${m[1]}）。<button class='btn s' id='verbtn' style='margin-top:8px'>更新して開き直す</button></div>`;
+    $('#verbtn').onclick=async()=>{try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}if(navigator.serviceWorker){for(const g of await navigator.serviceWorker.getRegistrations())await g.unregister()}}catch(e){}location.replace(location.pathname+'?r='+Date.now())}}}catch(e){}}
+setTimeout(checkVer,2500);
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script></body></html>
